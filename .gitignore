@@ -1,0 +1,110 @@
+
+# ---------- Credentials & secrets ----------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+service_account*.json
+*secret*.json
+kaggle.json
+.kaggle/
+.huggingface/
+.netrc
+.aws/
+.gcloud/
+
+# ---------- Large data / model artifacts (heavy dirs) ----------
+data/
+models/
+archive/
+outputs/
+predictions/
+verification/smoke_models/
+
+# ---------- Large file types anywhere ----------
+*.parquet
+*.feather
+*.arrow
+*.h5
+*.hdf5
+*.npz
+*.npy
+*.joblib
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.7z
+*.rar
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---------- Virtual environments ----------
+.venv/
+venv/
+env/
+.conda/
+
+# ---------- Jupyter ----------
+.ipynb_checkpoints/
+
+# ---------- Experiment tracking ----------
+wandb/
+mlruns/
+lightning_logs/
+runs/
+
+# ---------- Not needed to reproduce the submission ----------
+# Internal write-ups (kept locally, not published).
+docs/
+# Packaging helpers for the original handover (need the old workspace).
+tools/assemble.py
+tools/finalize_archives.py
+# NRC lexicon READMEs only (lexicons fetched by tools/fetch_nrc_resources.py).
+resources/
+# Records of past packaging runs (stale since the refactor).
+SHA256SUMS
+verification/*manifest.json
+verification/archives.json
+verification/intentional_omissions.json
+verification/user_clarifications.json
+
+# ---------- Logs ----------
+*.log
+
+# ---------- OS / editor ----------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---------- Claude Code local settings ----------
+.claude/settings.local.json
