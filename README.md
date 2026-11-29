@@ -19,7 +19,6 @@ We developed two complementary approaches, both calibrated to target moments for
 
 - `src/` — Core pipeline scripts for preprocessing, training, inference, and CCC evaluation
 - `configs/` — Feature definitions, anchors, and final model configurations
-- `docs/` — Detailed methodology notes, feature dictionary, and paper brief
 - `results/` — Summary tables of leaderboard and local validation scores
 - `tools/` — Verification and helper utilities
 
