@@ -106,13 +106,8 @@ z-score experts ──► average per target ──► calibrate ──► submi
 │   ├── prepare_token_data.py   # Tokenise text for the token model
 │   └── token_model/            # Self-supervised token transformer (PyTorch)
 ├── configs/                    # Feature families, anchors, column lists, final settings
-├── docs/        (not in git)   # Internal methodology write-up
 ├── results/                    # Leaderboard log and CCC tables
-├── tools/                      # Package verification and resource download
-├── data/        (not in git)   # Raw CSVs, feature tables, annotations
-├── models/      (not in git)   # Fitted models
-├── predictions/ (not in git)   # Archived submission files
-└── outputs/     (not in git)   # Everything the scripts generate
+├── tools/                      # Package verification and resource 
 ```
 
 > **Large files are not version-controlled.** `data/`, `models/`, `predictions/` and `archive/` (which holds the final expert bundle `archive/ashot/results/08_full_test/models_08.joblib`) are kept out of git. They must be present locally to run the pipeline. `docs/` is also kept local; it isn't needed to run anything.
