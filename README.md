@@ -1,4 +1,4 @@
-# Hi!ckathon #5: AI & Sustainability 🌲
+# Hi!ckathon #7: AI & Democracy 🌲
 
 ## About the Hi! PARIS Hi!ckathon
 
