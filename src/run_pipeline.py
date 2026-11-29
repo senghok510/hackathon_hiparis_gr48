@@ -18,6 +18,7 @@ scores on a 10,000-row slice are not identical to full-TEST scores.
 Usage:
     python src/run_pipeline.py                 # 10,000 rows
     python src/run_pipeline.py --nrows 2000    # faster check
+    python src/run_pipeline.py --train train.csv --test test.csv
 """
 import argparse
 import time
@@ -56,6 +57,10 @@ def main():
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument('--nrows', type=int, default=10000,
                         help='rows read from each of TRAIN and TEST')
+    parser.add_argument('--train', type=Path, default=None,
+                        help='TRAIN CSV (default: data/raw/x_train_final)')
+    parser.add_argument('--test', type=Path, default=None,
+                        help='TEST CSV (default: data/raw/x_test_final)')
     parser.add_argument('--output-dir', type=Path,
                         default=OUTPUT_DIR / 'demo')
     parser.add_argument('--threads', type=int, default=2)
@@ -64,15 +69,18 @@ def main():
     start = time.time()
 
     print(f'[1/3] Training on the first {args.nrows} TRAIN rows')
-    model_path = train(output_path=out / 'model.joblib',
+    model_path = train(input_path=args.train,
+                       output_path=out / 'model.joblib',
                        sample_n=args.nrows, nrows=args.nrows,
                        threads=args.threads)
 
     print(f'[2/3] Predicting the first {args.nrows} TEST rows')
-    fresh = predict(output_path=out / 'predictions_fresh_model.csv',
+    fresh = predict(input_path=args.test,
+                    output_path=out / 'predictions_fresh_model.csv',
                     model_path=model_path, nrows=args.nrows,
                     threads=args.threads)
-    archived = predict(output_path=out / 'predictions_final_model.csv',
+    archived = predict(input_path=args.test,
+                       output_path=out / 'predictions_final_model.csv',
                        model_path=ASHOT_MODEL, nrows=args.nrows,
                        threads=args.threads)
 
