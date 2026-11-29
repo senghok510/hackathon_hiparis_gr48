@@ -141,6 +141,18 @@ data/raw/x_test_final.csv
 
 ```bash
 python src/run_pipeline.py --nrows 10000
+
+# If the examiners provide their own files (e.g. train.csv / test.csv):
+python src/run_pipeline.py --train train.csv --test test.csv --nrows 10000
+```
+
+**Data import is limited to the first 10,000 lines.** `--nrows` is passed straight to pandas, so only those rows are ever read:
+
+```python
+# src/train_ashot.py (line 82): TRAIN
+pd.read_csv(path, chunksize=chunk_size, nrows=10000)
+# src/predict_ashot.py (line 85): TEST
+pd.read_csv(input_path, usecols=..., chunksize=chunk_size, nrows=10000)
 ```
 
 This single command:
