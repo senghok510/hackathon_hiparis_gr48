@@ -14,12 +14,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from config import MOMENTS, ROOT, TARGET_COLUMNS
+from config import MOMENTS, TARGET_COLUMNS
 
-# Kept for backward compatibility with scripts importing these names.
 COLS = TARGET_COLUMNS
-DEFAULT_LABELS = (ROOT / 'data' / 'evaluation'
-                  / 'y_test_1pct_jev_mock_rescaled.csv')
 
 
 def standardize(values, ddof=0):
@@ -94,7 +91,6 @@ def main():
     """Command-line entry point: print the scores as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('predictions', type=Path)
-    parser.add_argument('--labels', type=Path, default=DEFAULT_LABELS)
     args = parser.parse_args()
     print(json.dumps(evaluate(args.predictions, args.labels), indent=2))
 
