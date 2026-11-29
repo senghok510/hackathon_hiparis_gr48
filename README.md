@@ -217,16 +217,7 @@ Recorded leaderboard CCC (full log: [results/leaderboard_scores.csv](results/lea
 | **Multiview experts, identity output** | — | **0.69** |
 | Multiview experts, tanh output | — | 0.66 |
 
-"—" means no Valence score was recorded for that file.
 
-Key findings:
-
-- **Calibration matters most early.** Matching the target mean and SD alone raised the baseline from 0.43/0.23 to 0.54/0.60.
-- **Annotations help Valence; weak supervision helps Arousal.** No single model was best on both targets.
-- **Output shape transfers poorly.** A tanh output improved the local estimate (A 0.773 → 0.799) but lowered the leaderboard score (0.69 → 0.66).
-- **UK Commons is the hardest source**, partly because its transcripts rarely record exclamation marks.
-
---
 
 ---
 
