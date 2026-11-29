@@ -113,8 +113,6 @@ z-score experts ──► average per target ──► calibrate ──► submi
 ├── tools/                      # Package verification and resource 
 ```
 
-> **Large files are not version-controlled.** `data/`, `models/`, `predictions/` and `archive/` (which holds the final expert bundle `archive/ashot/results/08_full_test/models_08.joblib`) are kept out of git. They must be present locally to run the pipeline. `docs/` is also kept local; it isn't needed to run anything.
-
 ---
 
 ## Installation
