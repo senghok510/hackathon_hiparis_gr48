@@ -142,7 +142,6 @@ data/raw/x_test_final.csv
 ```bash
 python src/run_pipeline.py --nrows 10000
 
-# If the examiners provide their own files (e.g. train.csv / test.csv):
 python src/run_pipeline.py --train train.csv --test test.csv --nrows 10000
 ```
 
