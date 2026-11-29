@@ -1,8 +1,12 @@
-# Valence & Arousal Prediction in Parliamentary Speech
+# Hi!ckathon #5: AI & Sustainability 🌲
 
-**Hi! PARIS Hackathon — Group 48**
+## About the Hi! PARIS Hi!ckathon
 
-Predicting the emotional **valence** (negative ↔ positive) and **arousal** (calm ↔ excited) of English and French parliamentary speech excerpts, with no official training labels.
+The **Hi!ckathon** is a competitive AI and Data Science challenge organized by **Hi! PARIS**, the Center dedicated to data science and AI created by HEC Paris and Institut Polytechnique de Paris and joined by Inria in 2026.
+
+## Our project: Valence & Arousal Prediction in Parliamentary Speech
+
+**Group 48** — predicting the emotional **valence** (negative ↔ positive) and **arousal** (calm ↔ excited) of English and French parliamentary speech excerpts, with no official training labels.
 
 | Target | Best leaderboard CCC | Method |
 | --- | :---: | --- |
@@ -15,6 +19,7 @@ The two best scores come from **two separately submitted files**. No combined fi
 
 ## Table of contents
 
+0. [About the Hi! PARIS Hi!ckathon](#about-the-hi-paris-hickathon)
 1. [The challenge](#the-challenge)
 2. [Approach](#approach)
 3. [Repository structure](#repository-structure)
