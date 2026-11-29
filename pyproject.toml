@@ -1,0 +1,33 @@
+[project]
+name = "hiparis-parliament-sentiment"
+version = "1.0.0"
+description = "Valence and arousal prediction for parliamentary excerpts (Hi! PARIS hackathon)"
+requires-python = ">=3.12"
+
+# Style checks: PEP 8 (pycodestyle), pyflakes, naming, docstrings, imports.
+#   ruff check src tools
+#   pycodestyle src tools
+[tool.ruff]
+line-length = 79
+src = ["src", "src/token_model", "tools"]
+extend-exclude = ["archive"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "N", "D", "I", "B"]
+# D107: __init__ docstrings are covered by the class docstring.
+# D203/D213/D407/D413: pick one consistent docstring layout (Google style).
+# N812: ``import torch.nn.functional as F`` is the PyTorch convention.
+ignore = ["D107", "D203", "D213", "D407", "D413", "N812"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "config", "metrics", "predict_ashot", "research_next", "train_ashot",
+    "train_manual_head", "train_tok",
+]
+
+[tool.pycodestyle]
+max-line-length = 79
+exclude = "archive,.venv"
+
+[tool.ruff.format]
+quote-style = "preserve"

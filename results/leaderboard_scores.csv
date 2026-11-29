@@ -1,0 +1,23 @@
+file,label_V,submitted_V,lb_valence,label_A,submitted_A,lb_arousal
+W1_principal.csv,Test Submission,2026-11-29 00:35,0.36,Test Submission,2026-11-29 00:35,0.15
+B4_quartile4.csv,Test Submission,2026-11-28 21:12,0.10,,,
+proxy_x2.5.csv,aymen 1,2026-11-28 19:51,0.26,Test Submission,2026-11-28 19:52,0.15
+submission_P4_phi.csv,Hok 1,2026-11-28 19:20,0.18,,,
+submission_two_feature.csv,Artem 1,2026-11-28 18:46,0.43,Artem 1,2026-11-28 18:46,0.23
+submission_M3.csv,aymen,2026-11-28 17:02,0.28,aymen,2026-11-28 17:01,0.12
+submission_lightgbm.csv,Group 48,2026-11-28 16:52,0.26,Group 48,2026-11-28 16:57,0.09
+submission_gam.csv,,,,Test Submission,2026-11-29 00:24,0.23
+arousal_ridge_stack_nrc.csv,,,,Test Submission,2026-11-28 23:08,0.24
+T1_rangnormal.csv,,,,Test Submission,2026-11-28 21:10,0.16
+two_feature_rescaled.csv,Artem 2,2026-11-29,0.54,Artem 2,2026-11-29 01:37,0.60
+two_feature_rescaled_m045_s070.csv,Artem 2.1,2026-11-29,0.49,Artem 2.1,2026-11-29 02:31,0.44
+two_feature_rescaled_m057_s070.csv,Artem 2.2,2026-11-29 02:30,0.33,Artem 2.2,2026-11-29 02:33,0.50
+submission_ens_e.csv,Artem 3,2026-11-29 11:20,0.61,Artem 3,2026-11-29 11:21,0.58
+ensemble_manual_oof_simplex.csv,Artem 4,2026-11-29 11:28,0.61,Artem 4,2026-11-29 11:31,0.56
+pred_test_v3_manual_blend.csv,Artem 5,2026-11-29 11:45,0.63,Artem 5,2026-11-29 11:47,0.59
+pca_all_64.csv,Artem 4 PCA,2026-11-29 11:54,0.51,,,
+rbf_dae32.csv,,,,Artem 4 DAE32,2026-11-29 12:00,0.52
+pred_test_v3_candidate.csv,,,,Artem 4.5,2026-11-29 12:11,0.41
+direct_extra_trees.csv,,,,Artem 4.7,2026-11-29 12:14,0.55
+ashot_01_experts_identity.csv,,,,Ashot experts,,0.69
+ashot_02_experts_tanh_A.csv,,,,Experts with tanh,,0.66

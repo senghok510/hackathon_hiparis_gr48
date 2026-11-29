@@ -1,0 +1,42 @@
+{
+  "targets": [
+    "valence_chunks_weighted_mean",
+    "arousal_chunks_weighted_mean"
+  ],
+  "moments": {
+    "V": {
+      "mean": 0.485,
+      "sd": 0.081
+    },
+    "A": {
+      "mean": 0.518,
+      "sd": 0.079
+    }
+  },
+  "manual_head": {
+    "features": 636,
+    "annotation_rows": 622,
+    "ridge_weights": {
+      "V": 0.2,
+      "A": 0.7
+    },
+    "lightgbm_weights": {
+      "V": 0.8,
+      "A": 0.3
+    },
+    "label_provenance": ""
+  },
+  "ashot": {
+    "V_experts": "ABDEFGHI",
+    "A_experts": "ADEFGHI",
+    "V_transform": "midrank_normal",
+    "A_transform": "midrank_uniforme",
+    "output_shape": "identity"
+  },
+  "results": {
+    "manual_leaderboard_V": 0.63,
+    "manual_leaderboard_A": 0.59,
+    "ashot_identity_leaderboard_A": 0.69,
+    "ashot_tanh_leaderboard_A": 0.66
+  }
+}
