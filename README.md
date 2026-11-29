@@ -15,6 +15,8 @@ The **Hi!ckathon** is a competitive AI and Data Science challenge organized by *
 
 The two best scores come from **two separately submitted files**. No combined file has been scored.
 
+**Task 2 — live web app:** [AgoraMetrics: Parliamentary Discourse Observatory](https://ashotakopov.github.io/agorametrics/) ([details below](#task-2-agorametrics-web-app)).
+
 ---
 
 ## Table of contents
@@ -28,7 +30,8 @@ The two best scores come from **two separately submitted files**. No combined fi
 6. [Reproducing the submissions](#reproducing-the-submissions)
 7. [Results](#results)
 8. [Evaluation and data notes](#evaluation-and-data-notes)
-9. [Code quality](#code-quality)
+9. [Task 2: AgoraMetrics web app](#task-2-agorametrics-web-app)
+10. [Code quality](#code-quality)
 
 ---
 
@@ -218,6 +221,20 @@ Recorded leaderboard CCC (full log: [results/leaderboard_scores.csv](results/lea
 | Multiview experts, tanh output | — | 0.66 |
 
 
+
+---
+
+## Task 2: AgoraMetrics web app
+
+🌐 **Live app: <https://ashotakopov.github.io/agorametrics/>**
+
+**AgoraMetrics: Parliamentary Discourse Observatory**, *"Understand how democracy speaks."* It's a non-partisan, open research web app for exploring parliamentary discourse across countries, policy topics and time:
+
+- **Emotion signals:** speeches are scored on eight emotions with a political-emotion mDeBERTa model.
+- **Policy domains:** each speech is assigned to one of 22 policy areas (ParlaCAP).
+- **Explorers:** a country explorer (four democracies, including a France focus page), an interactive explorer comparing institutions, topics, emotions and periods, and a policy atlas.
+- **Event analysis:** before/after views of discourse around major political events.
+- **Open data:** CSV downloads of the aggregate data and a methodology page.
 
 ---
 
