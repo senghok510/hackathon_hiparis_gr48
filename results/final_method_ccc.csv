@@ -1,0 +1,17 @@
+file,target,scope,ccc
+ashot_01_experts_identity.csv,V,mock_moment_matched,0.5344745985608697
+ashot_01_experts_identity.csv,A,mock_moment_matched,0.7730117030398821
+ashot_01_experts_identity.csv,V,full_test_moment_matched,0.5343833769616839
+ashot_01_experts_identity.csv,A,full_test_moment_matched,0.7727877043120873
+ashot_02_experts_tanh_A.csv,V,mock_moment_matched,0.5344745985608697
+ashot_02_experts_tanh_A.csv,A,mock_moment_matched,0.7990720285223072
+ashot_02_experts_tanh_A.csv,V,full_test_moment_matched,0.5343833769616839
+ashot_02_experts_tanh_A.csv,A,full_test_moment_matched,0.7988147060716506
+pred_test_v3_candidate.csv,V,mock_moment_matched,0.6269570360111758
+pred_test_v3_candidate.csv,A,mock_moment_matched,0.767198280807824
+pred_test_v3_candidate.csv,V,full_test_moment_matched,0.6269077252935343
+pred_test_v3_candidate.csv,A,full_test_moment_matched,0.7667486362415163
+pred_test_v3_manual_blend.csv,V,mock_moment_matched,0.7373948820376001
+pred_test_v3_manual_blend.csv,A,mock_moment_matched,0.8561229507318074
+pred_test_v3_manual_blend.csv,V,full_test_moment_matched,0.737254635881055
+pred_test_v3_manual_blend.csv,A,full_test_moment_matched,0.8556132582606095

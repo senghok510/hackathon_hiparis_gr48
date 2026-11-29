@@ -1,0 +1,10 @@
+{
+  "source": "User-reported results following the initial integration",
+  "results": [
+    {"file": "ashot_01_experts_identity.csv", "label": "Ashot experts", "lb_arousal": 0.69},
+    {"file": "ashot_02_experts_tanh_A.csv", "label": "Experts with tanh", "lb_arousal": 0.66}
+  ],
+  "valence": "User reports no improvement; numerical scores not provided",
+  "interpretation": "Identity outperforms tanh on the leaderboard by 0.03 arousal CCC despite tanh improving the rescaled mock by approximately 0.026. Both submissions use the same prescribed full-test moments. The result favors the identity output shape for this model on the hidden scorer; it does not establish that every nonlinear output transformation is harmful.",
+  "initial_report_status": "REPORT.md and submission_catalog.csv remain snapshots of the original analysis before these new leaderboard results. leaderboard_scores.csv includes the two new reported scores."
+}

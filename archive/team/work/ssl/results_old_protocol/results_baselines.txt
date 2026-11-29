@@ -1,0 +1,14 @@
+== zero-shot (label-free scores)
+v2_V           V sp=0.589 ccc_n100=0.599 ccc_n400=0.605 oracle=0.623
+stu_V          V sp=0.587 ccc_n100=0.569 ccc_n400=0.576 oracle=0.572
+nrc_V_mean     V sp=0.421 ccc_n100=0.397 ccc_n400=0.401 oracle=0.387
+v2_A           A sp=0.755 ccc_n100=0.717 ccc_n400=0.719 oracle=0.734
+stu_A          A sp=0.708 ccc_n100=0.659 ccc_n400=0.661 oracle=0.668
+nrc_A_mean     A sp=0.243 ccc_n100=0.237 ccc_n400=0.237 oracle=0.215
+== ridge probes, CCC on mock test, n = (100, 200, 400, 1000)
+raw214                                         V[0.490 0.550 0.598 0.628]  A[0.776 0.794 0.811 0.826]
+raw214+tfidf128                                V[0.510 0.597 0.636 0.675]  A[0.776 0.808 0.832 0.851]
+v2 indicators                                  V[0.616 0.630 0.650 0.667]  A[0.752 0.773 0.783 0.792]
+raw214+tfidf+v2                                V[0.582 0.646 0.677 0.709]  A[0.796 0.823 0.845 0.861]
+glove50 only                                   V[0.302 0.393 0.437 0.483]  A[0.628 0.649 0.675 0.692]
+tfidf128 only                                  V[0.400 0.468 0.508 0.539]  A[0.535 0.624 0.696 0.747]

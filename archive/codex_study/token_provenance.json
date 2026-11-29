@@ -1,0 +1,9 @@
+{
+  "embedding": "GloVe 6B 50d",
+  "url": "https://huggingface.co/stanfordnlp/glove/resolve/main/glove.6B.zip",
+  "sha256": "c99ba128d1efdaa3496b7542ba599ecdd1dd6679114d3b5ce19f0ec208b4aa5b",
+  "tokenization": "Unicode letters; lowercase; omit OOV",
+  "max_tokens": 64,
+  "long_text": "64 equally spaced known tokens across entire excerpt",
+  "parameters": "Frozen lookup; all encoder weights initialized from scratch"
+}

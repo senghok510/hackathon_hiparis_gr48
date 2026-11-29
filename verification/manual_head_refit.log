@@ -1,0 +1,3 @@
+V {'ridge_weight': 0.2, 'lightgbm_weight': 0.8, 'ridge_alpha': 562.341325190349}
+A {'ridge_weight': 0.7000000000000001, 'lightgbm_weight': 0.29999999999999993, 'ridge_alpha': 1000.0}
+Saved /home/nucrow/W/HiParis/HiParis_scientific_handover_20261129/outputs/refit_manual_head

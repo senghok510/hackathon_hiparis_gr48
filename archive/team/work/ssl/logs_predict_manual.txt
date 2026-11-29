@@ -1,0 +1,19 @@
+features: 372 baseline + 264 token
+V: 10-fold CV r on manual: ridge 0.670 (alpha 562), lgbm 0.717; blend weight ridge 0.2 / lgbm 0.8 -> CV r 0.720
+A: 10-fold CV r on manual: ridge 0.808 (alpha 1000), lgbm 0.798; blend weight ridge 0.7 / lgbm 0.3 -> CV r 0.810
+predicted 50000
+predicted 100000
+predicted 150000
+predicted 200000
+predicted 250000
+predicted 300000
+predicted 350000
+predicted 372812
+wrote /home/nucrow/W/HiParis/Hickathon/work/out/pred_test_manual_blend.csv 372812
+      valence_chunks_weighted_mean  arousal_chunks_weighted_mean
+mean                        0.4850                        0.5180
+std                         0.0810                        0.0790
+min                         0.2236                        0.3075
+max                         0.8214                        0.7620
+V mock CCC: blend 0.737 [ass 0.709 sen 0.678 uk_ 0.665 us_ 0.817] | ridge 0.715 | lgbm 0.728
+A mock CCC: blend 0.856 [ass 0.846 sen 0.873 uk_ 0.707 us_ 0.891] | ridge 0.847 | lgbm 0.855

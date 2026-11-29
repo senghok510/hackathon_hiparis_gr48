@@ -1,0 +1,64 @@
+== 0. sanity
+manual V: mean 0.463 sd 0.162 skew 0.12; proxy pool V: mean 0.469 sd 0.158 skew 0.10; mock rescaled skew 0.08
+manual A: mean 0.332 sd 0.205 skew 0.15; proxy pool A: mean 0.294 sd 0.243 skew 0.32; mock rescaled skew 0.28
+11 manual rows are also proxy pool rows: r(V) 0.983, r(A) 0.910
+per-source mean in SD units of the pooled labels (manual | proxy pool | mock):
+  V: assemb -0.08|-0.19|-0.10  senat +0.01|+0.04|+0.02  uk_com -0.13|-0.20|-0.23  us_con +0.22|+0.36|+0.30
+  A: assemb +0.00|+0.11|+0.12  senat -0.30|-0.24|-0.20  uk_com +0.25|+0.37|+0.37  us_con +0.04|-0.25|-0.25
+in-sample check (r between a self-supervised output and the feature it was trained to predict; manual rows were not held out of SSL training, test rows were):
+  tok_pexcl_sum vs native "!" fraction (FR)      manual 0.656  test 0.693  pool(held out) 0.663
+  quest_all_enview vs "?" fraction               manual 0.900  test 0.805  pool(held out) 0.859
+  nrcV_q10_from_glove vs nrc_V_q10               manual 0.803  test 0.829  pool(held out) 0.789
+  extneg_from_glove_tfw vs extreme-neg           manual 0.909  test 0.828  pool(held out) 0.815
+  negation_from_enview vs negations              manual 0.913  test 0.907  pool(held out) 0.944
+
+== 1. label-free scores: Pearson with manual labels (622) vs known-moment CCC on the rescaled mock
+score                              t  r manual sp manual | mock ccc  gauss
+v2_V                               V     0.500     0.485 |    0.615  0.607
+v3 V                               V     0.549     0.535 |    0.630  0.628
+stu_V                              V     0.478     0.469 |    0.580  0.577
+nrc_V_mean                         V     0.210     0.230 |    0.372  0.402
+nrcV_q10_from_glove                V     0.396     0.449 |    0.439  0.475
+-extneg_from_glove_tfw             V     0.240     0.390 |    0.290  0.402
+v2_A                               A     0.677     0.682 |    0.740  0.721
+v3 A                               A     0.728     0.734 |    0.786  0.769
+v3 A (native tok)                  A     0.728     0.733 |    0.785  0.769
+stu_A                              A     0.644     0.652 |    0.660  0.662
+tok_pexcl_sum                      A     0.509     0.629 |    0.540  0.657
+quest_all_enview                   A    -0.082     0.232 |    0.099  0.406
+nrc_A_mean                         A     0.170     0.169 |    0.255  0.238
+nrcA_q90_from_glove                A     0.388     0.448 |    0.298  0.331
+agreement across these scores (V): Pearson 0.951, Spearman 0.943
+agreement across these scores (A): Pearson 0.969, Spearman 1.000
+
+== 2. ridge trained on MANUAL labels; known-moment CCC on the rescaled mock, n = (100, 200, 400, 622) (10 draws below 622); linear output unless noted
+raw214                                       V[0.490 0.541 0.590 0.615] A[0.748 0.769 0.786 0.796]  @all: gauss V 0.616 A 0.764, manual-shape V 0.607 A 0.783  | 10-fold r vs manual V 0.573 A 0.773
+baseline (raw214+tfidf128+v2 ind.)           V[0.597 0.643 0.681 0.695] A[0.768 0.796 0.814 0.826]  @all: gauss V 0.691 A 0.795, manual-shape V 0.681 A 0.816  | 10-fold r vs manual V 0.649 A 0.785
+low-dim label-free components (29)           V[0.631 0.648 0.660 0.665] A[0.769 0.793 0.805 0.809]  @all: gauss V 0.665 A 0.795, manual-shape V 0.640 A 0.807  | 10-fold r vs manual V 0.589 A 0.759
+v3 composite + v2 scores (4)                 V[0.625 0.632 0.634 0.633] A[0.760 0.764 0.766 0.767]  @all: gauss V 0.633 A 0.764, manual-shape V 0.618 A 0.773  | 10-fold r vs manual V 0.563 A 0.709
+baseline + pretext                           V[0.618 0.652 0.686 0.699] A[0.781 0.807 0.824 0.835]  @all: gauss V 0.694 A 0.807, manual-shape V 0.686 A 0.826  | 10-fold r vs manual V 0.658 A 0.794
+baseline + tok                               V[0.605 0.651 0.697 0.715] A[0.796 0.822 0.838 0.848]  @all: gauss V 0.710 A 0.819, manual-shape V 0.698 A 0.836  | 10-fold r vs manual V 0.663 A 0.802
+baseline + tok + pretext                     V[0.616 0.656 0.701 0.718] A[0.802 0.825 0.840 0.850]  @all: gauss V 0.714 A 0.823, manual-shape V 0.703 A 0.843  | 10-fold r vs manual V 0.667 A 0.804
+baseline + native tok + pretext              V[0.612 0.657 0.696 0.710] A[0.810 0.831 0.847 0.853]  @all: gauss V 0.704 A 0.827, manual-shape V 0.692 A 0.844  | 10-fold r vs manual V 0.656 A 0.809
+baseline + tok + pretext + scarf64 + ae32    V[0.624 0.662 0.706 0.723] A[0.806 0.828 0.840 0.850]  @all: gauss V 0.718 A 0.822, manual-shape V 0.708 A 0.841  | 10-fold r vs manual V 0.674 A 0.806
+-- label transform: rank-normal manual labels
+baseline (raw214+tfidf128+v2 ind.) [rank-normal y] V[0.599 0.643 0.683 0.698] A[0.763 0.797 0.815 0.828]  @all: gauss V 0.694 A 0.799, manual-shape V 0.685 A 0.820
+baseline + tok [rank-normal y]               V[0.605 0.651 0.700 0.720] A[0.794 0.822 0.839 0.850]  @all: gauss V 0.716 A 0.822, manual-shape V 0.709 A 0.841
+baseline + tok + pretext [rank-normal y]     V[0.614 0.658 0.703 0.721] A[0.799 0.825 0.842 0.852]  @all: gauss V 0.717 A 0.826, manual-shape V 0.710 A 0.845
+-- LightGBM (7 leaves, 300 rounds, lr 0.03) on manual labels
+LGBM baseline (raw214+tfidf128+v2 ind.)      V[0.600 0.658 0.693 0.712] A[0.744 0.793 0.823 0.839]  @all: gauss V 0.703 A 0.806, manual-shape V 0.696 A 0.822  | 10-fold r vs manual V 0.691 A 0.774
+LGBM baseline + tok + pretext                V[0.621 0.681 0.718 0.734] A[0.786 0.820 0.843 0.855]  @all: gauss V 0.725 A 0.826, manual-shape V 0.722 A 0.842  | 10-fold r vs manual V 0.719 A 0.800
+LGBM baseline + tok + pretext + scarf64 + ae32 V[0.627 0.686 0.722 0.739] A[0.794 0.825 0.845 0.855]  @all: gauss V 0.729 A 0.824, manual-shape V 0.725 A 0.841  | 10-fold r vs manual V 0.727 A 0.801
+
+== 3. same ridge trained on proxy POOL labels at the same n (label-source gap; proxy labels match the mock by construction)
+proxy-pool baseline (raw214+tfidf128+v2 ind.)  V[0.590 0.649 0.679 0.700] A[0.799 0.827 0.847 0.854]  @all: gauss V 0.696 A 0.829, manual-shape V 0.697 A 0.852
+proxy-pool low-dim label-free components (29)  V[0.636 0.639 0.651 0.663] A[0.794 0.806 0.816 0.820]  @all: gauss V 0.662 A 0.804, manual-shape V 0.655 A 0.817
+proxy-pool baseline + tok + pretext            V[0.596 0.658 0.694 0.715] A[0.832 0.854 0.871 0.877]  @all: gauss V 0.710 A 0.851, manual-shape V 0.709 A 0.873
+
+== 4. post-training uses of the manual labels (on top of label-free / supervised predictions)
+V: label-free v3 0.630 | ridge(baseline+tok+pretext) on manual 0.718 | blend w_sup=0.8 (CV r on manual 0.679) 0.727
+Traceback (most recent call last):
+  File "/home/nucrow/W/HiParis/Hickathon/work/ssl/manual_eval.py", line 257, in <module>
+    off = (zy[ms].mean() - zp[ms].mean()) * ms.sum() / (ms.sum() + 50)   # shrunk towards 0 (50 pseudo-rows)
+                           ~~^^^^
+IndexError: boolean index did not match indexed array along axis 0; size of axis is 19289 but size of corresponding boolean axis is 622

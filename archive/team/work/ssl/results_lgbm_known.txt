@@ -1,0 +1,4 @@
+== LightGBM probes on proxy pool labels, known-moment CCC on the rescaled mock, n = 200/400/1000 (6 draws)
+LGBM baseline                                  V[0.648 0.699 0.745]  A[0.824 0.858 0.880]   shaped V[0.639 0.694 0.740] A[0.808 0.850 0.872]
+LGBM baseline + tok + scarf64                  V[0.671 0.722 0.762]  A[0.851 0.872 0.896]   shaped V[0.665 0.718 0.757] A[0.838 0.864 0.889]
+LGBM baseline + tok + scarf64 + pretext        V[0.677 0.724 0.765]  A[0.855 0.872 0.897]   shaped V[0.670 0.718 0.760] A[0.841 0.864 0.889]

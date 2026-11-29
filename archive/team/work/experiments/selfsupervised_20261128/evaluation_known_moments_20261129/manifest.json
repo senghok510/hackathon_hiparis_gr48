@@ -1,0 +1,29 @@
+{
+  "target_file": "/home/nucrow/W/HiParis/Hickathon/work/validation/y_test_1pct_mock_rescaled.csv",
+  "target_sha256": "e2857b548a47806cdd0299d48d79cd761fcef67d32256b9eff22a0bff21e1f17",
+  "mean": [
+    0.485,
+    0.518
+  ],
+  "sd": [
+    0.081,
+    0.079
+  ],
+  "sd_ddof": 0,
+  "n_target_file": 3728,
+  "n_evaluated": 3611,
+  "n_excluded": 117,
+  "n_probe_methods": 67,
+  "n_direct_methods": 23,
+  "label_budgets": [
+    200,
+    400
+  ],
+  "draws": 5,
+  "calibration_population": "entire 3611-row mock evaluation subset, independently per model/draw/axis",
+  "calibration_target_values_used": false,
+  "readout_training_labels": "unchanged original proxy pool10k labels; research use only",
+  "n_metric_rows": 27720,
+  "elapsed_seconds": 64.85712361335754,
+  "original_ccc_max_abs_error": 3.929204406283304e-09
+}

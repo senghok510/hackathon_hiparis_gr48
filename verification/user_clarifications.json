@@ -1,0 +1,17 @@
+{
+  "annotation_provenance": {
+    "team_statement": "As far as the user knows, the 622 labels are human annotations.",
+    "older_proxy_claim": "The user has seen the older assistant claim but has never been able to verify it.",
+    "treatment": "Team-reported human annotations; alternative proxy-origin claim unverified."
+  },
+  "leaderboard_followup": {
+    "ashot_experts_identity_A": 0.69,
+    "ashot_experts_tanh_A": 0.66,
+    "valence": "No improvement reported; numeric scores not supplied."
+  },
+  "upstream_token_checkpoint": {
+    "included": false,
+    "reason": "Confirmed remotely at the start of the handover, but subsequent three transfer connections timed out.",
+    "replacement_for_final_reproduction": "Complete frozen token features for test, annotations and preprocessing pool; original scratch-training source, vocabulary and lookup."
+  }
+}

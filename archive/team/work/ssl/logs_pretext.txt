@@ -1,0 +1,11 @@
+train rows (dedup, minus pool): 692185 6s
+excl_fr_enview               n=296942 iters=449 heldout pretext r=0.807 (46s)
+excl_fr_glove_tfw            n=296942 iters=556 heldout pretext r=0.792 (74s)
+excl_fr_glove                n=296942 iters=641 heldout pretext r=0.766 (90s)
+quest_all_enview             n=400000 iters=599 heldout pretext r=0.763 (173s)
+nrcV_mean_from_glove         n=400000 iters=1497 heldout pretext r=0.765 (224s)
+nrcV_q10_from_glove          n=400000 iters=1498 heldout pretext r=0.679 (341s)
+nrcA_mean_from_glove         n=400000 iters=1487 heldout pretext r=0.729 (576s)
+nrcA_q90_from_glove          n=400000 iters=1499 heldout pretext r=0.693 (896s)
+nrcV_mean_from_glove_tfw     n=400000 iters=1500 heldout pretext r=0.795 (1431s)
+nrcA_q90_from_glove_tfw      n=400000 iters=1496 heldout pretext r=0.731 (1898s)

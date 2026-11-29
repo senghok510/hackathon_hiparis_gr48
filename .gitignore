@@ -1,0 +1,104 @@
+# =============================================================================
+# Hackathon Git Submission .gitignore
+# Keeps source code, notebooks, docs, configs, compact results & verification
+# reports while excluding large datasets, model binaries, predictions, outputs,
+# and local environment/OS artifacts.
+# =============================================================================
+
+# --- OS & Editor files ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.iml
+
+# --- Python & Virtual Environments ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+ENV/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Jupyter Notebooks ---
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# --- Environment, Caches & Secrets ---
+.env
+.env.*
+!.env.example
+.cache/
+*.pem
+*.key
+.netrc
+*credentials*.json
+*secrets*.json
+
+# --- Large Data, Models, Predictions & Generated Outputs ---
+/data/
+/models/
+/predictions/
+/outputs/
+
+# --- Verification Artifacts (keep compact JSONs & logs) ---
+/verification/smoke_models/
+/verification/hiparis-portability-*/
+/verification_assembly.log
+
+# --- External Resources (keep READMEs, never commit downloaded NRC lexicons) ---
+/resources/**
+!/resources/**/
+!/resources/**/README.txt
+
+# --- Heavy Historical Archive Outputs (keep archive scripts, notebooks & docs) ---
+/archive/ashot/results/
+/archive/team/work/ssl/data/
+/archive/team/work/ssl/models/
+/archive/team/work/experiments/clustering_20261128/profiles/
+/archive/team/work/experiments/**/*.csv
+/archive/codex_study/assets/
+
+# --- Generic Large Binary / ML / Archive Extensions ---
+*.parquet
+*.feather
+*.arrow
+*.joblib
+*.pkl
+*.pickle
+*.npz
+*.npy
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.h5
+*.hdf5
+*.bin
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+*.gz

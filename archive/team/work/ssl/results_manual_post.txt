@@ -1,0 +1,54 @@
+== 0. sanity
+manual V: mean 0.463 sd 0.162 skew 0.12; proxy pool V: mean 0.469 sd 0.158 skew 0.10; mock rescaled skew 0.08
+manual A: mean 0.332 sd 0.205 skew 0.15; proxy pool A: mean 0.294 sd 0.243 skew 0.32; mock rescaled skew 0.28
+11 manual rows are also proxy pool rows: r(V) 0.983, r(A) 0.910
+per-source mean in SD units of the pooled labels (manual | proxy pool | mock):
+  V: assemb -0.08|-0.19|-0.10  senat +0.01|+0.04|+0.02  uk_com -0.13|-0.20|-0.23  us_con +0.22|+0.36|+0.30
+  A: assemb +0.00|+0.11|+0.12  senat -0.30|-0.24|-0.20  uk_com +0.25|+0.37|+0.37  us_con +0.04|-0.25|-0.25
+in-sample check (r between a self-supervised output and the feature it was trained to predict; manual rows were not held out of SSL training, test rows were):
+  tok_pexcl_sum vs native "!" fraction (FR)      manual 0.656  test 0.693  pool(held out) 0.663
+  quest_all_enview vs "?" fraction               manual 0.900  test 0.805  pool(held out) 0.859
+  nrcV_q10_from_glove vs nrc_V_q10               manual 0.803  test 0.829  pool(held out) 0.789
+  extneg_from_glove_tfw vs extreme-neg           manual 0.909  test 0.828  pool(held out) 0.815
+  negation_from_enview vs negations              manual 0.913  test 0.907  pool(held out) 0.944
+
+== 1. label-free scores: Pearson with manual labels (622) vs known-moment CCC on the rescaled mock
+score                              t  r manual sp manual | mock ccc  gauss
+v2_V                               V     0.500     0.485 |    0.615  0.607
+v3 V                               V     0.549     0.535 |    0.630  0.628
+stu_V                              V     0.478     0.469 |    0.580  0.577
+nrc_V_mean                         V     0.210     0.230 |    0.372  0.402
+nrcV_q10_from_glove                V     0.396     0.449 |    0.439  0.475
+-extneg_from_glove_tfw             V     0.240     0.390 |    0.290  0.402
+v2_A                               A     0.677     0.682 |    0.740  0.721
+v3 A                               A     0.728     0.734 |    0.786  0.769
+v3 A (native tok)                  A     0.728     0.733 |    0.785  0.769
+stu_A                              A     0.644     0.652 |    0.660  0.662
+tok_pexcl_sum                      A     0.509     0.629 |    0.540  0.657
+quest_all_enview                   A    -0.082     0.232 |    0.099  0.406
+nrc_A_mean                         A     0.170     0.169 |    0.255  0.238
+nrcA_q90_from_glove                A     0.388     0.448 |    0.298  0.331
+agreement across these scores (V): Pearson 0.951, Spearman 0.943
+agreement across these scores (A): Pearson 0.969, Spearman 1.000
+
+== 2. ridge trained on MANUAL labels; known-moment CCC on the rescaled mock, n = (100, 200, 400, 622) (10 draws below 622); linear output unless noted
+-- label transform: rank-normal manual labels
+-- LightGBM (7 leaves, 300 rounds, lr 0.03) on manual labels
+
+== 3. same ridge trained on proxy POOL labels at the same n (label-source gap; proxy labels match the mock by construction)
+
+== 4. post-training uses of the manual labels (on top of label-free / supervised predictions)
+V: blend weights v3/ridge/lgbm = 0.0/0.2/0.8 (10-fold CV r on manual 0.725; CV r of v3 0.549, ridge 0.674, lgbm 0.723)
+   v3 (label-free)  lin 0.630 | +source offsets 0.638 (ass+0.02 sen+0.01 uk_-0.13 us_+0.12) | manual-quantile shape 0.618 | isotonic 0.629 | gauss 0.628
+   ridge on manual  lin 0.718 | +source offsets 0.718 (ass+0.02 sen-0.01 uk_+0.01 us_-0.03) | manual-quantile shape 0.703 | isotonic 0.718 | gauss 0.714
+   lgbm on manual   lin 0.734 | +source offsets 0.733 (ass+0.02 sen+0.00 uk_+0.01 us_-0.03) | manual-quantile shape 0.722 | isotonic 0.726 | gauss 0.725
+   blend            lin 0.743 | +source offsets 0.742 (ass+0.03 sen-0.00 uk_+0.01 us_-0.04) | manual-quantile shape 0.730 | isotonic 0.726 | gauss 0.733
+   equal blend      lin 0.735 | +source offsets 0.736 (ass+0.03 sen-0.00 uk_-0.03 us_+0.01) | manual-quantile shape 0.720 | isotonic 0.727 | gauss 0.729
+   by parliament (lin): assemb v3 0.697 blend 0.725  senat v3 0.667 blend 0.678  uk_com v3 0.517 blend 0.667  us_con v3 0.597 blend 0.822
+A: blend weights v3/ridge/lgbm = 0.0/0.6/0.4 (10-fold CV r on manual 0.813; CV r of v3 0.728, ridge 0.810, lgbm 0.803)
+   v3 (label-free)  lin 0.786 | +source offsets 0.780 (ass-0.01 sen+0.01 uk_-0.14 us_+0.17) | manual-quantile shape 0.778 | isotonic 0.791 | gauss 0.769
+   ridge on manual  lin 0.850 | +source offsets 0.847 (ass-0.02 sen+0.07 uk_-0.07 us_+0.02) | manual-quantile shape 0.843 | isotonic 0.846 | gauss 0.823
+   lgbm on manual   lin 0.855 | +source offsets 0.850 (ass-0.02 sen+0.06 uk_-0.08 us_+0.04) | manual-quantile shape 0.842 | isotonic 0.851 | gauss 0.826
+   blend            lin 0.859 | +source offsets 0.855 (ass-0.02 sen+0.07 uk_-0.08 us_+0.03) | manual-quantile shape 0.848 | isotonic 0.855 | gauss 0.830
+   equal blend      lin 0.856 | +source offsets 0.851 (ass-0.02 sen+0.06 uk_-0.11 us_+0.08) | manual-quantile shape 0.845 | isotonic 0.853 | gauss 0.831
+   by parliament (lin): assemb v3 0.787 blend 0.852  senat v3 0.808 blend 0.877  uk_com v3 0.521 blend 0.708  us_con v3 0.828 blend 0.891

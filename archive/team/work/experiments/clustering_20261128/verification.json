@@ -1,0 +1,13 @@
+{
+  "models": 121,
+  "cluster_profiles": 3960,
+  "converged": 121,
+  "assignment_replay_rows_per_model": 128,
+  "gmm_confidence_max_abs_error": 0.00020259618759155273,
+  "label_readouts": 44,
+  "label_readout_rows": 3520,
+  "unique_training_texts": 177265,
+  "evaluation_text_group_overlap": 0,
+  "fit_validation_disjoint": true,
+  "sentiment_labels_used_in_clustering": false
+}

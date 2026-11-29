@@ -1,0 +1,20 @@
+{"configs": [
+  {"name": "rg", "V": ["ALLrg"]},
+  {"name": "rg_krr", "V": ["ALLrg"], "model": "krr"},
+  {"name": "rg_sif_lex", "V": ["ALLrg", "SIF", "LEX"]},
+  {"name": "rg_tok", "V": ["ALLrg", "TOK_base"]},
+  {"name": "rg_ptzglove", "V": ["ALLrg", "PTZ_nrc_from_glove_v2"]},
+  {"name": "rg_ptzcross", "V": ["ALLrg", "PTZ_cross_from_sem_v2"]},
+  {"name": "rg_ptzexcl", "V": ["ALLrg", "PTZ_excl_from_content_fr_v2"]},
+  {"name": "rg_tok_ptz", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2"]},
+  {"name": "rg_tok_sif_lex", "V": ["ALLrg", "TOK_base", "SIF", "LEX"]},
+  {"name": "krr_rg_tok", "V": ["ALLrg", "TOK_base"], "model": "krr"},
+  {"name": "krr_rg_ptzglove", "V": ["ALLrg", "PTZ_nrc_from_glove_v2"], "model": "krr"},
+  {"name": "tok_only", "V": ["TOK_base"]}
+ ],
+ "ensembles": [
+  {"name": "ens_all", "members": ["rg", "rg_krr", "rg_sif_lex", "rg_tok", "rg_ptzglove", "rg_ptzcross", "rg_ptzexcl", "rg_tok_ptz", "rg_tok_sif_lex", "krr_rg_tok", "krr_rg_ptzglove"]},
+  {"name": "ens_ssl", "members": ["rg_tok", "rg_ptzglove", "rg_ptzcross", "rg_tok_ptz", "krr_rg_tok", "krr_rg_ptzglove"]},
+  {"name": "ens_small", "members": ["rg_tok", "rg_ptzglove", "krr_rg_tok"]}
+ ],
+ "submit": "ens_ssl"}

@@ -1,0 +1,17 @@
+{
+  "seed": 20261128,
+  "corpus_n": 177265,
+  "source_counts": {
+    "uk_commons": 51474,
+    "us_congress": 49407,
+    "assemblee": 40938,
+    "senat": 35446
+  },
+  "fit_per_view": 30000,
+  "validation_per_view": 8000,
+  "label_free": true,
+  "source_balanced_fit": true,
+  "unique_text_weighting": true,
+  "previous_corpus": "/home/nucrow/W/HiParis/Hickathon/work/experiments/selfsupervised_20261128/unlabeled.pkl",
+  "runs": 121
+}

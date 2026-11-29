@@ -1,0 +1,42 @@
+{
+  "result_rows": 253,
+  "submission_checks": [
+    {
+      "candidate": "ensemble_direct_trees",
+      "rows": 372812,
+      "ccc": [
+        0.6995613119823824,
+        0.8303543315425573
+      ],
+      "max_metric_difference": 2.021049994027635e-12
+    },
+    {
+      "candidate": "ensemble_manual_oof_simplex",
+      "rows": 372812,
+      "ccc": [
+        0.7014999309717476,
+        0.829920289708816
+      ],
+      "max_metric_difference": 1.212141498285746e-12
+    },
+    {
+      "candidate": "direct_extra_trees",
+      "rows": 372812,
+      "ccc": [
+        0.6851008542339023,
+        0.8197524235684672
+      ],
+      "max_metric_difference": 5.474065645216797e-12
+    },
+    {
+      "candidate": "augment_all_ssl_semantics_to_nrc_context",
+      "rows": 372812,
+      "ccc": [
+        0.6503424676478184,
+        0.812977935765344
+      ],
+      "max_metric_difference": 1.1693868096074311e-11
+    }
+  ],
+  "full_latents_verified": true
+}

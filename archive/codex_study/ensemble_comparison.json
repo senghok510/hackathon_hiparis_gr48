@@ -1,0 +1,10 @@
+{
+  "first": "ensemble_manual_oof_simplex",
+  "second": "ensemble_direct_trees",
+  "delta_V": 0.0019386189901741124,
+  "delta_A": -0.00043404183498430005,
+  "delta_mean": 0.0007522885775949062,
+  "delta_mean_low": -0.0012341930994029706,
+  "delta_mean_high": 0.0027247505154419423,
+  "bootstrap_resamples": 500
+}

@@ -1,0 +1,53 @@
+{
+  "candidate_checks": [
+    {
+      "name": "ashot_01_experts_identity",
+      "schema": true,
+      "ids_order": true,
+      "finite": true,
+      "bounded": true,
+      "population_moments": true,
+      "independent_ccc": true,
+      "hash": true
+    },
+    {
+      "name": "ashot_02_experts_tanh_A",
+      "schema": true,
+      "ids_order": true,
+      "finite": true,
+      "bounded": true,
+      "population_moments": true,
+      "independent_ccc": true,
+      "hash": true
+    },
+    {
+      "name": "ashot_03_trees75_experts25",
+      "schema": true,
+      "ids_order": true,
+      "finite": true,
+      "bounded": true,
+      "population_moments": true,
+      "independent_ccc": true,
+      "hash": true
+    },
+    {
+      "name": "ashot_04_simplex75_experts25",
+      "schema": true,
+      "ids_order": true,
+      "finite": true,
+      "bounded": true,
+      "population_moments": true,
+      "independent_ccc": true,
+      "hash": true
+    }
+  ],
+  "deployed_vs_archived_max_local_difference": {
+    "V": 4.120346897152816e-05,
+    "A": 3.167406182309263e-05
+  },
+  "mock_texts_match_main_csv": true,
+  "mock_sources_match_main_csv": true,
+  "manual_rows": 622,
+  "manual_mock_id_overlap": 0,
+  "manual_mock_text_overlap": 0
+}

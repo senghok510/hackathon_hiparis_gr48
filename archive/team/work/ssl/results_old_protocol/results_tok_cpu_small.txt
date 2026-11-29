@@ -1,0 +1,12 @@
+### data/tok/tokfeat_cpu_small.parquet
+zero-shot (Spearman on mock test; all, assemblee, senat, uk_commons, us_congress; CCC with n=200 calibration)
+  tok_pexcl                                        A  0.612 |  0.666  0.724  0.139  0.570 | ccc 0.582
+  tok_pq                                           A  0.536 |  0.557  0.584  0.125  0.549 | ccc 0.467
+  tok_pell                                         A  0.411 |  0.559  0.570  0.101  0.432 | ccc 0.388
+  tok_cV                                           V  0.230 |  0.072  0.114  0.378  0.171 | ccc 0.207
+  tok_cA                                           A  0.298 |  0.451  0.483  0.091 -0.001 | ccc 0.282
+  tok_cD                                           V -0.006 | -0.037 -0.121  0.138 -0.144 | ccc -0.022
+  tok_pexcl_sum                                    A  0.666 |  0.717  0.770  0.280  0.782 | ccc 0.626
+tm_* (128) alone                               V[0.460 0.525 0.556 0.579]  A[0.726 0.761 0.778 0.791]
+tm_* + raw214                                  V[0.525 0.597 0.636 0.665]  A[0.801 0.819 0.838 0.852]
+tm_* + baseline                                V[0.592 0.656 0.684 0.717]  A[0.811 0.833 0.853 0.867]

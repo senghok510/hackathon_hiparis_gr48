@@ -1,0 +1,16 @@
+pred_test_manual_blend.csv
+   V: known 0.737 (gauss 0.730; as-is 0.737; pearson 0.737; sp 0.701) [ass 0.709 sen 0.678 uk_ 0.665 us_ 0.817]
+   A: known 0.856 (gauss 0.825; as-is 0.856; pearson 0.856; sp 0.864) [ass 0.846 sen 0.873 uk_ 0.707 us_ 0.891]
+pred_test_v3_candidate.csv
+   V: known 0.627 (gauss 0.628; as-is 0.567; pearson 0.627; sp 0.621) [ass 0.696 sen 0.663 uk_ 0.510 us_ 0.599]
+   A: known 0.767 (gauss 0.770; as-is 0.576; pearson 0.767; sp 0.806) [ass 0.764 sen 0.795 uk_ 0.514 us_ 0.806]
+two_feature_moments.csv
+   V: known 0.616 (gauss 0.610; as-is 0.616; pearson 0.616; sp 0.600) [ass 0.671 sen 0.636 uk_ 0.450 us_ 0.628]
+   A: known 0.757 (gauss 0.738; as-is 0.757; pearson 0.758; sp 0.768) [ass 0.794 sen 0.820 uk_ 0.404 us_ 0.726]
+
+correlation of the manual-label file with the label-free files over all 372,812 test rows:
+  V: vs v3 0.763, vs two_feature_moments 0.755
+  A: vs v3 0.856, vs two_feature_moments 0.844
+diagnostic only (weights NOT chosen on the mock): mock CCC of (1-w)*z(manual file) + w*z(v3), mapped over all test rows
+  V: w=0.0 0.737  w=0.1 0.742  w=0.2 0.743  w=0.3 0.741  w=0.5 0.725
+  A: w=0.0 0.856  w=0.1 0.858  w=0.2 0.857  w=0.3 0.855  w=0.5 0.841

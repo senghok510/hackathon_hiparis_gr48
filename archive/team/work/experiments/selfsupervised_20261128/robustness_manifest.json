@@ -1,0 +1,7 @@
+{
+  "alternate_prompt_n": 863,
+  "bootstrap_draw": 0,
+  "bootstrap_replicates": 500,
+  "transfer_draws": 3,
+  "transfer_label_budget": 400
+}

@@ -1,0 +1,12 @@
+{
+  "sample_x_test.csv": {
+    "rows": 10000,
+    "main_train_partition_ids": 10000,
+    "main_test_partition_ids": 0
+  },
+  "sample_x_test_with_proxy.csv": {
+    "rows": 10000,
+    "main_train_partition_ids": 10000,
+    "main_test_partition_ids": 0
+  }
+}

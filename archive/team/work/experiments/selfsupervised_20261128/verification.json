@@ -1,0 +1,48 @@
+{
+  "unlabeled_rows": 177265,
+  "eval_rows": 17951,
+  "parts": {
+    "holdout5k": 4340,
+    "mock_test": 3611,
+    "pool10k": 10000
+  },
+  "eval_unique_groups": {
+    "holdout5k": 4319,
+    "mock_test": 3433,
+    "pool10k": 8997
+  },
+  "no_sentiment_labels_in_feature_inputs": true,
+  "no_training_eval_group_overlap": true,
+  "label_selection_groups_disjoint_from_both_holdouts": true,
+  "representations": 58,
+  "encoder_max_absolute_errors": {
+    "kmeans_distance32": 0.0,
+    "native_kmeans32": 0.0,
+    "native_pca32": 1.71661376953125e-05,
+    "native_barlow32": 4.76837158203125e-07,
+    "pca32": 5.7220458984375e-06,
+    "ae16": 3.814697265625e-06,
+    "ae32": 5.7220458984375e-06,
+    "ae64": 6.67572021484375e-06,
+    "dae16": 2.86102294921875e-06,
+    "dae32": 6.67572021484375e-06,
+    "group_dae32": 3.814697265625e-06,
+    "vae32": 2.86102294921875e-06,
+    "family_transformer32": 9.5367431640625e-07,
+    "native_raw_dae32": 2.86102294921875e-06,
+    "barlow32": 5.364418029785156e-07,
+    "glove_to_nrc_mlp_latent32": 9.5367431640625e-07
+  },
+  "eval_id_sha256": "20cee55bf538a6a9b3074c584e875c08e829de159f6008cbe3e05357aa84ec33",
+  "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2"
+  },
+  "device": "local CPU; GPU data transfer not approved"
+}

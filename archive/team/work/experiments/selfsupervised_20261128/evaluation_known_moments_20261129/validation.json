@@ -1,0 +1,11 @@
+{
+  "prediction_vectors": 693,
+  "n_per_vector": 3611,
+  "finite_and_in_range": true,
+  "max_mean_error": 1.2545520178264269e-14,
+  "max_sd_error": 1.4155343563970746e-15,
+  "max_affine_pearson_change": 1.887379141862766e-15,
+  "metric_rows": 27720,
+  "probe_methods": 67,
+  "direct_methods": 23
+}

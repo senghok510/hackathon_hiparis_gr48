@@ -1,0 +1,901 @@
+FILE 04_teacher_benchmark.ipynb
+# Teachers alternatifs et ablations complètes
+
+**Question.** Est-ce le pseudo-label ou le Student qui explique les gains ?
+
+- NRC, rhétorique, contexte, composite complet, sans NRC ; chacun comparé à ses Students hors bloc et à leur fusion.
+- Plan factoriel NRC : présent/absent des ancres, présent/absent de la fusion.
+- Débruitage NRC approximatif avec plancher de variance et Student DEI ; Teacher médian robuste.
+- Comparaison contrôlée des transformations : toutes les colonnes sont standardisées après transformation avant Ridge (alpha=10). Cela rapproche l'intensité de régularisation par colonne sans rendre les architectures identiques.
+- Boosting optionnel désactivé par défaut pour le parallélisme.
+
+**Pré-requis :** placer les modules communs à côté des notebooks, cache de 02 préparé. Les cinq notebooks peuvent tourner indépendamment. Voir README.
+
+## Construction du signal (avant lecture de Y)
+Les règles et hyperparamètres sont fixés avant l’exécution. Les sorties sont comparées à titre exploratoire. Les utilitaires de normalisation, lecture et évaluation sont dans `common.py`, les ancres dans `schema.py`.
+
+## Gel des prédictions, calibration et évaluation
+Moments locaux : V = (0,485 ; 0,081), A = (0,518 ; 0,079). Le rescaling est effectué sur les 3 728 prédictions locales avant clipping ; les trois variantes sont conservées. Les valeurs proxy sont lues après gel. Pearson mesure le signal, CCC mesure aussi l’accord d’échelle. Les résultats sont locaux, non indépendants des choix de recherche antérieurs, et ne constituent pas des scores officiels. Les paramètres issus du leaderboard ne sont pas réputés autorisés en compétition.
+
+## Contrôles
+Vérifier `prediction_distributions.csv` : les colonnes `mean_cal` et `sd_cal` doivent être égales aux moments fixés, avant clipping. Examiner les écarts par parlement, couverture, longueur et les intervalles bootstrap appariés. Ne pas utiliser le classement proxy comme une validation indépendante.
+CODE
+from pathlib import Path
+import sys
+import time
+
+start = time.perf_counter()
+
+def log(message):
+    elapsed = time.perf_counter() - start
+    print(f"[{elapsed:.2f}s] {message}", flush=True)
+
+
+ROOT = (
+    Path.cwd().parent
+    if Path.cwd().name == "notebooks"
+    else Path.cwd()
+)
+
+log(f"ROOT : {ROOT}")
+
+sys.path.insert(0, str(ROOT / "notebooks"))
+
+# Vérification des modules
+for name in ["common.py", "experiments.py", "schema.py"]:
+    path = ROOT / "notebooks" / name
+    log(f"{name} : {path.exists()}")
+    assert path.exists(), f"Fichier absent : {path}"
+
+log("Importation de common...")
+from common import Bench, threadpool_limits, MOMENTS
+log("common importé")
+
+log("Importation de experiments...")
+from experiments import *
+log("experiments importé")
+
+from IPython.display import display
+
+# Vérification du cache
+CACHE = ROOT / "processed" / "benchmark_cache"
+
+for name in [
+    "train_sample.parquet",
+    "test_proxy.parquet",
+    "masks.npz"
+]:
+    path = CACHE / name
+    log(f"{name} : {path.exists()}")
+    assert path.exists(), f"Cache absent : {path}"
+
+# Configuration
+N_THREADS = 2
+BOOTSTRAPS = 200
+ALLOW_LEGACY_CACHE = True
+USE_BOOSTING = False
+
+log("Initialisation de Bench...")
+
+B = Bench(
+    ROOT,
+    "04_teachers",
+    threads=N_THREADS,
+    boot=BOOTSTRAPS,
+    allow_legacy=ALLOW_LEGACY_CACHE
+)
+
+log("Bench initialisé")
+
+B.settings = {
+    "experiment": "teachers",
+    "boosting": USE_BOOSTING
+}
+
+print("Moments locaux :", MOMENTS)
+print("Résultats :", B.out)
+
+log("Première cellule terminée")
+
+def teachers(B,boost=False):
+    av=B.anchors();proc=B.procedure();
+    for t in 'VA':
+        specs={'NRC': 'B','rhetorique':'AFG','contexte':'H','complet':'ABFGH','sans_NRC':'AFGH'}
+        for name,keys in specs.items():
+            T=B.teacher(t,keys);B.add('teacher_'+name,t,T,'Composite direct '+keys)
+            d=B.experts(t,teacher_keys=keys);s=aggregate(d);B.add('students_'+name,t,s,'Ridge hors bloc ; blocs sans cible hors bloc ignorés');B.add('fusion_'+name,t,combine(T,s),'50/50 teacher + student')
+            if name in ('complet','sans_NRC'):
+                B.add('students_'+name+'_sans_B',t,aggregate({k:v for k,v in d.items() if k!='B'}),'Retrait de B de la fusion, Teacher inchangé')
+            if boost:
+                a,b=zip(*(B.view(k,'zscore') for k in 'DEI'));a=np.column_stack(a);b=np.column_stack(b);m=HistGradientBoostingRegressor(max_iter=70,max_leaf_nodes=15,l2_regularization=5,random_state=SEED).fit(a,T[0]);B.add('boost_'+name,t,(m.predict(a),m.predict(b)),'Boosting sur DEI')
+        # Débruitage empirique approximatif : variance conditionnelle s²/h + plancher.
+        a,b=B.pair([f'nrc_{t}_mean',f'nrc_{t}_std','nrc_hit_count_log']);x=a[:,0];h=np.expm1(np.clip(a[:,2],0,20));valid=np.isfinite(a).all(1)&(h>0)
+        mu=np.mean(x[valid]);noise=np.maximum(a[valid,1]**2/np.maximum(h[valid],1),.0004);tau=max(np.var(x[valid])-noise.mean(),.0004)
+        def denoise(d):
+            h=np.expm1(np.clip(d[:,2],0,20));v=np.maximum(d[:,1]**2/np.maximum(h,1),.0004);w=tau/(tau+v);return np.where((h>0)&np.isfinite(d).all(1),mu+w*(d[:,0]-mu),mu)
+        B.add('NRC_shrinkage',t,(denoise(a),denoise(b)),'Hypothèse log1p hits et variance approx, planchers fixes')
+        mats=[B.view(k) for k in 'DEI'];aa=np.column_stack([a for a,b in mats]);bb=np.column_stack([b for a,b in mats]);B.add('student_NRC_shrinkage',t,ridge(aa,bb,denoise(a)),'Ridge DEI sur NRC lissé')
+        B.add('teacher_robuste',t,tuple(np.median([p[j] for p in av[t].values()],axis=0) for j in [0,1]),'Médiane des ancres familiales')
+        if t=='A':B.add('teacher_anti_procedure',t,combine(B.teacher(t,'AFG'),tuple(-x for x in proc)),'Rhétorique + anti-procédure')
+    # Même pénalité, même pseudo-label, échelle des entrées harmonisée.
+    B.clear_views()
+    for mode in ['zscore','quantile_uniforme','quantile_normal','midrank_uniforme','midrank_normal','presence_intensite']:
+        for t in 'VA':B.add('experts_controle_'+mode,t,aggregate(B.experts(t,mode)),'Ridge alpha=10, standardisation finale des colonnes')
+        B.clear_views()
+    B.add_baseline()
+
+with threadpool_limits(limits=N_THREADS):
+    teachers(B, boost=USE_BOOSTING)
+print("Signaux construits :", len(B.pred))
+
+with threadpool_limits(limits=N_THREADS):
+    results = B.finish()
+for target in "VA":
+    display(results[results.target == target].head(15))
+
+dist = pd.read_csv(B.out / "prediction_distributions.csv")
+for target, (mu, sd) in MOMENTS.items():
+    d = dist[dist.target == target]
+    assert np.allclose(d.mean_cal, mu) and np.allclose(d.sd_cal, sd)
+display(dist[["model", "target", "mean_cal", "sd_cal", "n_clip"]].head(15))
+print("Fichiers exportés :", sorted(p.name for p in B.out.iterdir()))
+OUTPUT
+[0.00s] ROOT : c:\Users\akopo\OneDrive\Bureau\HiParis
+[0.01s] common.py : True
+[0.01s] experiments.py : True
+[0.01s] schema.py : True
+[0.02s] Importation de common...
+[21.86s] common importé
+[21.87s] Importation de experiments...
+[22.94s] experiments importé
+[22.95s] train_sample.parquet : True
+[22.95s] test_proxy.parquet : True
+[22.96s] masks.npz : True
+[22.96s] Initialisation de Bench...
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+[26.22s] Bench initialisé
+Moments locaux : {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+Résultats : c:\Users\akopo\OneDrive\Bureau\HiParis\results\04_teachers
+[26.23s] Première cellule terminée
+
+Signaux construits : 55
+
+
+
+
+
+
+Fichiers exportés : ['bootstrap_A.csv', 'bootstrap_V.csv', 'config.json', 'metrics.csv', 'model_registry.csv', 'prediction_distributions.csv', 'predictions_frozen.csv', 'subgroups.csv', 'top_A.png', 'top_V.png']
+
+
+FILE 05_latent_emotional_factors.ipynb
+# Facteurs latents multivues : ACP, AFM, FA, ICA, CCA, GCCA
+
+**Question.** Les relations entre les huit familles permettent-elles de trouver des facteurs émotionnels ?
+
+Les espaces sont ajustés sans aucune cible : ACP, AFM (division des blocs par leur première valeur singulière relative), analyse factorielle, ICA, CCA ridge (BH contre autres vues) et GCCA MAXVAR ridge (concaténation des vues blanchies régularisées puis ACP, sans matrice n×n).
+
+Les facteurs ne sont pas identifiables comme émotions à partir de X seul. Pour produire V/A, on les oriente par covariance avec les composites d'ancres sur fit, sans y proxy. Ce n'est donc pas un estimateur d'émotion entièrement non supervisé. Les poids d'orientation et associations aux features sont exportés. FA/ICA sont ajustées sur un sous-échantillon de 15k max ; convergence à vérifier.
+
+**Pré-requis :** placer les modules communs à côté des notebooks, cache de 02 préparé. Les cinq notebooks peuvent tourner indépendamment. Voir README.
+
+## Construction du signal (avant lecture de Y)
+Les règles et hyperparamètres sont fixés avant l’exécution. Les sorties sont comparées à titre exploratoire. Les utilitaires de normalisation, lecture et évaluation sont dans `common.py`, les ancres dans `schema.py`.
+
+## Gel des prédictions, calibration et évaluation
+Moments locaux : V = (0,485 ; 0,081), A = (0,518 ; 0,079). Le rescaling est effectué sur les 3 728 prédictions locales avant clipping ; les trois variantes sont conservées. Les valeurs proxy sont lues après gel. Pearson mesure le signal, CCC mesure aussi l’accord d’échelle. Les résultats sont locaux, non indépendants des choix de recherche antérieurs, et ne constituent pas des scores officiels. Les paramètres issus du leaderboard ne sont pas réputés autorisés en compétition.
+
+## Contrôles
+Vérifier `prediction_distributions.csv` : les colonnes `mean_cal` et `sd_cal` doivent être égales aux moments fixés, avant clipping. Examiner les écarts par parlement, couverture, longueur et les intervalles bootstrap appariés. Ne pas utiliser le classement proxy comme une validation indépendante.
+CODE
+# Installer les dépendances une seule fois dans l'environnement, si nécessaire.
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow threadpoolctl
+from pathlib import Path
+import sys
+ROOT = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()
+# ROOT = Path(r"C:\chemin\vers\Hickathon")  # modifier seulement si nécessaire
+sys.path.insert(0, str(ROOT / 'notebooks'))
+from common import Bench, threadpool_limits, MOMENTS
+from experiments import *  # helpers partagés, code de l'expérience ci-dessous
+from IPython.display import display
+N_THREADS = 2
+BOOTSTRAPS = 200
+ALLOW_LEGACY_CACHE = True
+N_COMPONENTS = 8
+B = Bench(ROOT, '05_latent', threads=N_THREADS, boot=BOOTSTRAPS, allow_legacy=ALLOW_LEGACY_CACHE)
+B.settings = {'experiment':'latent', 'n_components': N_COMPONENTS}
+print('Moments locaux:', MOMENTS)
+print('Résultats:', B.out)
+
+def latent(B,ncomp=8):
+    # Estimation non supervisée des espaces ; orientation faible par ancres, pas de Y.
+    xs=[B.view(k,'zscore') for k in FAMILIES];a=np.column_stack([x for x,y in xs]);b=np.column_stack([y for x,y in xs]);rng=np.random.default_rng(SEED);sub=rng.choice(len(a),min(len(a),15000),replace=False)
+    spaces={}
+    def project(name,model,x,y,idx=None):
+        model.fit(x if idx is None else x[idx]);spaces[name]=(model.transform(x),model.transform(y))
+    project('ACP',PCA(n_components=ncomp,random_state=SEED),a,b)
+    sig=[max(np.sqrt(np.linalg.eigvalsh(x.T@x/len(x))[-1]),1e-6) for x,y in xs]
+    af=np.column_stack([x/s for (x,y),s in zip(xs,sig)]);bf=np.column_stack([y/s for (x,y),s in zip(xs,sig)])
+    project('AFM',PCA(n_components=ncomp,random_state=SEED),af,bf)
+    project('FA',FactorAnalysis(n_components=ncomp,max_iter=100,random_state=SEED),af,bf,sub)
+    project('ICA',FastICA(n_components=ncomp,whiten='unit-variance',max_iter=350,random_state=SEED),af,bf,sub)
+    # MAXVAR GCCA ridge : SVD des blocs blanchis régularisés. Pas de matrice n×n.
+    def whiten(x,y,lam=.1):
+        s,u=np.linalg.eigh(x.T@x/len(x));w=(u*(1/np.sqrt(np.maximum(s,0)+lam)))@u.T;return x@w,y@w
+    w=[whiten(x,y) for x,y in xs];u=np.column_stack([x for x,y in w]);v=np.column_stack([y for x,y in w]);p=PCA(n_components=ncomp,random_state=SEED).fit(u);z=p.transform(u);z2=p.transform(v)
+    spaces['GCCA_MAXVAR']=(z,z2)
+    # CCA ridge entre blocs lexicaux/contextuels et les six autres vues.
+    x=np.column_stack([B.view(k,'zscore')[0] for k in 'BH']);xx=np.column_stack([B.view(k,'zscore')[1] for k in 'BH']);y=np.column_stack([B.view(k,'zscore')[0] for k in 'ADFGEI']);yy=np.column_stack([B.view(k,'zscore')[1] for k in 'ADFGEI']);x,xx=whiten(x,xx);y,yy=whiten(y,yy);u,s,vt=np.linalg.svd(x.T@y/len(x),full_matrices=False);spaces['CCA_ridge']=((x@u[:,:ncomp]+y@vt[:ncomp].T)/2,(xx@u[:,:ncomp]+yy@vt[:ncomp].T)/2)
+    diagnostics=[]
+    for name,(x,y) in spaces.items():
+        x,y=zpair(x,y)
+        for t in 'VA':
+            T=B.teacher(t)[0];w=x.T@T/len(x);w=w/max(np.linalg.norm(w),1e-10)
+            B.add(name+'_orientation_ancres',t,(x@w,y@w),'Espace sans Y, orientation par covariance avec ancres TRAIN')
+            for j,vv in enumerate(w):diagnostics.append(dict(space=name,target=t,axis=j,orientation_weight=vv))
+        for j in range(x.shape[1]):
+            # Associations aux features pour interprétation, sans Y.
+            coeff=(af.T@x[:,j])/len(x);ix=np.argsort(abs(coeff))[-8:][::-1]
+            for i in ix:diagnostics.append(dict(space=name,axis=j,feature=sum(FAMILIES.values(),[])[i],covariance=coeff[i]))
+    pd.DataFrame(diagnostics).to_csv(B.out/'latent_diagnostics.csv',index=False);B.add_baseline()
+
+with threadpool_limits(limits=N_THREADS):
+    latent(B, ncomp=N_COMPONENTS)
+print("Signaux construits :", len(B.pred))
+
+with threadpool_limits(limits=N_THREADS):
+    results = B.finish()
+for target in "VA":
+    display(results[results.target == target].head(15))
+
+dist = pd.read_csv(B.out / "prediction_distributions.csv")
+for target, (mu, sd) in MOMENTS.items():
+    d = dist[dist.target == target]
+    assert np.allclose(d.mean_cal, mu) and np.allclose(d.sd_cal, sd)
+display(dist[["model", "target", "mean_cal", "sd_cal", "n_clip"]].head(15))
+print("Fichiers exportés :", sorted(p.name for p in B.out.iterdir()))
+OUTPUT
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Moments locaux: {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+Résultats: c:\Users\akopo\OneDrive\Bureau\HiParis\results\05_latent
+
+Signaux construits : 14
+
+
+
+
+
+
+Fichiers exportés : ['bootstrap_A.csv', 'bootstrap_V.csv', 'config.json', 'latent_diagnostics.csv', 'metrics.csv', 'model_registry.csv', 'prediction_distributions.csv', 'predictions_frozen.csv', 'subgroups.csv', 'top_A.png', 'top_V.png']
+
+
+FILE 06_discourse_regimes.ipynb
+# Régimes discursifs et mixture of experts
+
+**Question.** Les mécanismes émotionnels changent-ils selon la fonction du discours ?
+
+Six catégories heuristiques : procédure, confrontation, gratitude, argumentation, question, interjection. Les règles FR/EN produisent des ancres exclusives ; un classificateur logistique apprend sur D/E/I et les cas non couverts ne servent pas à l'ajustement. Probabilités de régime = sorties du classificateur, pas probabilités validées par des annotations humaines.
+
+Les experts combinent les vues lexicales, rhétoriques et sémantiques ; poids et offsets fixés a priori. On teste la porte seule, les offsets et la fusion avec le modèle global. `regime_probabilities.csv` permet l'analyse qualitative.
+
+**Pré-requis :** placer les modules communs à côté des notebooks, cache de 02 préparé. Les cinq notebooks peuvent tourner indépendamment. Voir README.
+
+## Construction du signal (avant lecture de Y)
+Les règles et hyperparamètres sont fixés avant l’exécution. Les sorties sont comparées à titre exploratoire. Les utilitaires de normalisation, lecture et évaluation sont dans `common.py`, les ancres dans `schema.py`.
+
+## Gel des prédictions, calibration et évaluation
+Moments locaux : V = (0,485 ; 0,081), A = (0,518 ; 0,079). Le rescaling est effectué sur les 3 728 prédictions locales avant clipping ; les trois variantes sont conservées. Les valeurs proxy sont lues après gel. Pearson mesure le signal, CCC mesure aussi l’accord d’échelle. Les résultats sont locaux, non indépendants des choix de recherche antérieurs, et ne constituent pas des scores officiels. Les paramètres issus du leaderboard ne sont pas réputés autorisés en compétition.
+
+## Contrôles
+Vérifier `prediction_distributions.csv` : les colonnes `mean_cal` et `sd_cal` doivent être égales aux moments fixés, avant clipping. Examiner les écarts par parlement, couverture, longueur et les intervalles bootstrap appariés. Ne pas utiliser le classement proxy comme une validation indépendante.
+CODE
+# Installer les dépendances une seule fois dans l'environnement, si nécessaire.
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow threadpoolctl
+from pathlib import Path
+import sys
+ROOT = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()
+# ROOT = Path(r"C:\chemin\vers\Hickathon")  # modifier seulement si nécessaire
+sys.path.insert(0, str(ROOT / 'notebooks'))
+from common import Bench, threadpool_limits, MOMENTS
+from experiments import *  # helpers partagés, code de l'expérience ci-dessous
+from IPython.display import display
+N_THREADS = 2
+BOOTSTRAPS = 200
+ALLOW_LEGACY_CACHE = True
+
+B = Bench(ROOT, '06_regimes', threads=N_THREADS, boot=BOOTSTRAPS, allow_legacy=ALLOW_LEGACY_CACHE)
+B.settings = {'experiment':'regimes', 'regimes': '6 heuristic categories'}
+print('Moments locaux:', MOMENTS)
+print('Résultats:', B.out)
+
+def regimes(B):
+    names=list(RULES);deflabels=lambda s:[i for i,k in enumerate(names) if RULES[k].search(norm_text(s))]
+    def labels(texts):
+        q=[deflabels(s) for s in texts];return np.array([x[0] if len(x)==1 else -1 for x in q])
+    y=labels(B.fit_text);other=labels(B.other_text);counts=pd.Series(y[y>=0]).value_counts();active=counts[counts>=10].index.to_numpy();mask=np.isin(y,active)
+    if len(active)<2:raise ValueError('Ancres de régimes insuffisantes : augmenter SAMPLE_N')
+    print('Ancres exclusives fit:',{names[int(k)]:int(counts[k]) for k in active})
+    pairs=[B.view(k,'zscore') for k in 'DEI'];a=np.column_stack([x for x,z in pairs]);b=np.column_stack([z for x,z in pairs]);model=LogisticRegression(C=.5,max_iter=250,class_weight='balanced',random_state=SEED).fit(a[mask],y[mask]);p,q=model.predict_proba(a),model.predict_proba(b)
+    known=np.isin(other[:B.nr],model.classes_)
+    if known.any():print('Balanced accuracy sur ancres de ref (pas vérité des régimes):',balanced_accuracy_score(other[:B.nr][known],model.predict(b[:B.nr][known])))
+    out=pd.DataFrame({'id':B.te.id});
+    for j,c in enumerate(model.classes_):out[names[c]]=q[B.nr:,j]
+    out.to_csv(B.out/'regime_probabilities.csv',index=False)
+    av=B.anchors();proc=B.procedure();
+    # Les offsets et weights suivants sont hypothèses explicites, pas estimés sur proxy.
+    for t in 'VA':
+        direct=B.teacher(t);experts=B.experts(t);global_score=aggregate(experts);lex=standardized(mean_pairs(av[t][k] for k in 'BH'));rhet=standardized(mean_pairs(av[t][k] for k in ('AFG' if t=='A' else 'FG')));semantic=aggregate({k:experts[k] for k in 'DEI'})
+        definitions={'procedure': (semantic, -.6 if t=='A' else 0.), 'confrontation':(rhet,.5 if t=='A' else -.5),'gratitude':(combine(lex,rhet),.5 if t=='V' else 0.),'argumentation':(combine(lex,semantic),0.),'question':(combine(rhet,semantic),-.15 if t=='A' else 0.),'interjection':(rhet,.3 if t=='A' else 0.)}
+        mix=[]
+        for i,prob in enumerate([p,q]):
+            mat=np.column_stack([definitions[names[c]][0][i]+definitions[names[c]][1] for c in model.classes_]);mix.append((prob*mat).sum(1))
+        B.add('expert_global',t,global_score,'8 vues');B.add('regime_offsets',t,tuple(mix),'Experts par régime ; offsets a priori');B.add('regime_fusion',t,combine(global_score,tuple(mix),.35),'65% global + 35% régime')
+        # Contrôle sans offsets : sépare la porte du décalage de niveau.
+        no=[(prob*np.column_stack([definitions[names[c]][0][i] for c in model.classes_])).sum(1) for i,prob in enumerate([p,q])]
+        B.add('regime_sans_offsets',t,tuple(no),'Porte seule, pas de décalage');B.add('teacher_direct',t,direct,'Contrôle direct')
+    B.add_baseline()
+
+with threadpool_limits(limits=N_THREADS):
+    regimes(B)
+print("Signaux construits :", len(B.pred))
+
+with threadpool_limits(limits=N_THREADS):
+    results = B.finish()
+for target in "VA":
+    display(results[results.target == target].head(15))
+
+dist = pd.read_csv(B.out / "prediction_distributions.csv")
+for target, (mu, sd) in MOMENTS.items():
+    d = dist[dist.target == target]
+    assert np.allclose(d.mean_cal, mu) and np.allclose(d.sd_cal, sd)
+display(dist[["model", "target", "mean_cal", "sd_cal", "n_clip"]].head(15))
+print("Fichiers exportés :", sorted(p.name for p in B.out.iterdir()))
+OUTPUT
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Moments locaux: {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+Résultats: c:\Users\akopo\OneDrive\Bureau\HiParis\results\06_regimes
+
+Ancres exclusives fit: {'procedure': 4936, 'argumentation': 3303, 'gratitude': 1602, 'question': 409, 'interjection': 250, 'confrontation': 166}
+Balanced accuracy sur ancres de ref (pas vérité des régimes): 0.6702876452134962
+Signaux construits : 12
+
+
+
+
+
+
+Fichiers exportés : ['bootstrap_A.csv', 'bootstrap_V.csv', 'config.json', 'metrics.csv', 'model_registry.csv', 'prediction_distributions.csv', 'predictions_frozen.csv', 'regime_probabilities.csv', 'subgroups.csv', 'top_A.png', 'top_V.png']
+
+
+FILE 07_emotional_chunk_analysis.ipynb
+# Trajectoires émotionnelles et agrégation par chunks
+
+**Question.** La dynamique émotionnelle contient-elle de l'information perdue dans les statistiques documentaires ?
+
+Segmentation alternative : blocs de 40 mots et phrases. Deux Students Ridge sur TF-IDF mots/caractères apprennent des pseudo-labels documentaires sur fit, puis sont appliqués aux segments. On compare des marqueurs textuels FR/EN directs, moyenne, moyenne pondérée par longueur, quantile extrême, peak-end, softmax (beta fixe) et dernière partie. Volatilité et pente exportées comme diagnostics. Fusion avec les huit vues documentaires.
+
+Ni le lexique NRC complet ni les embeddings GloVe mot à mot ne sont fournis pour ces segments : les scores sont des approximations, pas des features organisateur ni une reproduction des chunks officiels. Le transfert document-vers-chunk est une hypothèse à tester.
+
+**Pré-requis :** placer les modules communs à côté des notebooks, cache de 02 préparé. Les cinq notebooks peuvent tourner indépendamment. Voir README.
+
+## Construction du signal (avant lecture de Y)
+Les règles et hyperparamètres sont fixés avant l’exécution. Les sorties sont comparées à titre exploratoire. Les utilitaires de normalisation, lecture et évaluation sont dans `common.py`, les ancres dans `schema.py`.
+
+## Gel des prédictions, calibration et évaluation
+Moments locaux : V = (0,485 ; 0,081), A = (0,518 ; 0,079). Le rescaling est effectué sur les 3 728 prédictions locales avant clipping ; les trois variantes sont conservées. Les valeurs proxy sont lues après gel. Pearson mesure le signal, CCC mesure aussi l’accord d’échelle. Les résultats sont locaux, non indépendants des choix de recherche antérieurs, et ne constituent pas des scores officiels. Les paramètres issus du leaderboard ne sont pas réputés autorisés en compétition.
+
+## Contrôles
+Vérifier `prediction_distributions.csv` : les colonnes `mean_cal` et `sd_cal` doivent être égales aux moments fixés, avant clipping. Examiner les écarts par parlement, couverture, longueur et les intervalles bootstrap appariés. Ne pas utiliser le classement proxy comme une validation indépendante.
+CODE
+# Installer les dépendances une seule fois dans l'environnement, si nécessaire.
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow threadpoolctl
+from pathlib import Path
+import sys
+ROOT = Path.cwd().parent if Path.cwd().name == 'notebooks' else Path.cwd()
+# ROOT = Path(r"C:\chemin\vers\Hickathon")  # modifier seulement si nécessaire
+sys.path.insert(0, str(ROOT / 'notebooks'))
+from common import Bench, threadpool_limits, MOMENTS
+from experiments import *  # helpers partagés, code de l'expérience ci-dessous
+from IPython.display import display
+N_THREADS = 2
+BOOTSTRAPS = 200
+ALLOW_LEGACY_CACHE = True
+CHUNK_FIT_MAX = 12_000
+B = Bench(ROOT, '07_chunks', threads=N_THREADS, boot=BOOTSTRAPS, allow_legacy=ALLOW_LEGACY_CACHE)
+B.settings = {'experiment':'chunk_analysis', 'chunk_fit_max': CHUNK_FIT_MAX}
+print('Moments locaux:', MOMENTS)
+print('Résultats:', B.out)
+
+def chunk_analysis(B,fit_max=12000):
+    # Modèles documentaires extrapolés aux chunks : pas de NRC/GloVe par chunk prétendu.
+    rng=np.random.default_rng(SEED);idx=rng.choice(len(B.fit_text),min(len(B.fit_text),fit_max),replace=False);texts=[B.fit_text[i] for i in idx];T={t:B.teacher(t)[0][idx] for t in 'VA'}
+    models=[]
+    for kind,params in [('word',dict(analyzer='word',ngram_range=(1,2),max_features=20000)),('char',dict(analyzer='char',ngram_range=(3,5),max_features=25000))]:
+        vec=TfidfVectorizer(**params,min_df=2,sublinear_tf=True,dtype=np.float32);x=vec.fit_transform(texts);mods={t:Ridge(alpha=10,solver='lsqr').fit(x,T[t]) for t in 'VA'};models.append((vec,mods));del x
+    def score_chunks(chunks):
+        p={t:np.zeros(len(chunks)) for t in 'VA'}
+        for vec,mods in models:
+            x=vec.transform(chunks)
+            for t in 'VA':p[t]+=mods[t].predict(x)/len(models)
+        directV=np.array([(len(POS.findall(s))-len(NEG.findall(s)))/max(1,len(s.split())) for s in chunks]);directA=np.array([(s.count('!')+len(INT.findall(s))+len(NEG.findall(s)))/max(1,len(s.split())) for s in chunks]);return p,{'V':directV,'A':directA}
+    def pool(v,w,t):
+        # softmax operates on documentary pseudo-label scale ; fixed beta .5.
+        return dict(mean=v.mean(),weighted=np.average(v,weights=w),extreme=np.quantile(v,.1 if t=='V' else .9),peak_end=(v[-1]+(v.min() if t=='V' else v.max()))/2,softmax=np.sum(v*softmax((-.5 if t=='V' else .5)*v)),last=v[-1],volatility=np.std(v),slope=(v[-1]-v[0])/max(1,len(v)-1))
+    rows=[]
+    # Only reference/eval chunks; fit documents used solely to learn sparse Students.
+    for kind in ('words','sentences'):
+        result=[]
+        for start in range(0,len(B.other_text),128):
+            docs=B.other_text[start:start+128];groups=[split_chunks(s,kind) for s in docs];flat=[s for group in groups for s in group];pp,dd=score_chunks(flat);pos=0
+            for group in groups:
+                n=len(group);w=np.array([max(1,len(s.split())) for s in group],float);row={'n_chunks':n}
+                for family,vals in [('student',pp),('markers',dd)]:
+                    for t in 'VA':
+                        d=pool(vals[t][pos:pos+n],w,t)
+                        for k,v in d.items():row[f'{family}_{t}_{k}']=v
+                pos+=n;result.append(row)
+            if start%2048==0:print(kind,start,'/',len(B.other_text),flush=True)
+        frame=pd.DataFrame(result);frame.iloc[B.nr:].assign(id=B.te.id.to_numpy()).to_csv(B.out/f'chunk_features_{kind}.csv',index=False)
+        for t in 'VA':
+            for family in ('student','markers'):
+                for poolname in ('mean','weighted','extreme','peak_end','softmax','last'):
+                    B.add(f'{kind}_{family}_{poolname}',t,frame[f'{family}_{t}_{poolname}'].to_numpy()[B.nr:],'Agrégation de scores de chunks alternatifs')
+            # Fusion avec toutes les vues documentaires ; normalisation sur ref avant fusion.
+            ex=aggregate(B.experts(t));v=frame[f'student_{t}_weighted'].to_numpy();_,v=zpair(v[:B.nr],v);_,global_p=zpair(ex[1][:B.nr],ex[1]);B.add(f'{kind}_fusion_document',t,(.7*global_p+.3*v)[B.nr:],'70% huit vues documentaires + 30% chunks')
+    B.add_baseline()
+
+with threadpool_limits(limits=N_THREADS):
+    chunk_analysis(B, fit_max=CHUNK_FIT_MAX)
+print("Signaux construits :", len(B.pred))
+
+with threadpool_limits(limits=N_THREADS):
+    results = B.finish()
+for target in "VA":
+    display(results[results.target == target].head(15))
+
+dist = pd.read_csv(B.out / "prediction_distributions.csv")
+for target, (mu, sd) in MOMENTS.items():
+    d = dist[dist.target == target]
+    assert np.allclose(d.mean_cal, mu) and np.allclose(d.sd_cal, sd)
+display(dist[["model", "target", "mean_cal", "sd_cal", "n_clip"]].head(15))
+print("Fichiers exportés :", sorted(p.name for p in B.out.iterdir()))
+OUTPUT
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Moments locaux: {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+Résultats: c:\Users\akopo\OneDrive\Bureau\HiParis\results\07_chunks
+
+words 0 / 17388
+words 2048 / 17388
+words 4096 / 17388
+words 6144 / 17388
+words 8192 / 17388
+words 10240 / 17388
+words 12288 / 17388
+words 14336 / 17388
+words 16384 / 17388
+sentences 0 / 17388
+sentences 2048 / 17388
+sentences 4096 / 17388
+sentences 6144 / 17388
+sentences 8192 / 17388
+sentences 10240 / 17388
+sentences 12288 / 17388
+sentences 14336 / 17388
+sentences 16384 / 17388
+Signaux construits : 54
+
+
+
+
+
+
+Fichiers exportés : ['bootstrap_A.csv', 'bootstrap_V.csv', 'chunk_features_sentences.csv', 'chunk_features_words.csv', 'config.json', 'metrics.csv', 'model_registry.csv', 'prediction_distributions.csv', 'predictions_frozen.csv', 'subgroups.csv', 'top_A.png', 'top_V.png']
+
+
+FILE 08_full_test_submission.ipynb
+# Projection du TEST complet
+
+Reconstruction E/I et contrôle contre cache 02. V: huit experts Midrank normal ; A: sept experts Midrank uniforme. Fusion 20% V, 50% A. Poids explorés sur proxy, non indépendamment validés. Calibration finale sur TEST complet. Export submissions désactivé par défaut, vérifier règlement.
+
+**Protocole :** cache 02, partition par texte, évaluation exploratoire sur proxy déjà consulté. Les nouveaux estimateurs ne sont pas ajustés sur ses valeurs. Moments locaux V=(0,485; 0,081), A=(0,518; 0,079), écart-type population. Rescaling après fusion ; 08 utilise le TEST complet, 13 est uniquement diagnostique.
+
+## Exécution
+Résultats dans `results/08_full_test/`. Ne pas choisir les variantes uniquement sur proxy.
+
+## Interprétation
+Comparer Pearson, Spearman et CCC. Bootstrap groupé exploratoire, non corrigé pour multiplicité. Validation indépendante nécessaire. Pour 08 vérifier `ei_reproduction.csv`, `local_reproduction.csv`, `full_distributions.csv`, `full_local_metrics.csv`.
+CODE
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow joblib threadpoolctl
+from pathlib import Path
+import sys
+ROOT=next((p for p in [Path.cwd(),*Path.cwd().parents] if (p/'data').is_dir() and (p/'notebooks').is_dir()),None)
+if ROOT is None: raise FileNotFoundError('Racine du projet introuvable : renseigner ROOT manuellement.')
+sys.path.insert(0,str(ROOT/'notebooks'))
+print('Racine :',ROOT,flush=True)
+from common import Bench, MOMENTS, threadpool_limits
+from research_next import *
+from IPython.display import display
+N_THREADS=2
+BOOTSTRAPS=200
+print('Chargement cache...',flush=True)
+B=Bench(ROOT,'08_full_test',threads=N_THREADS,boot=BOOTSTRAPS,allow_legacy=True)
+B.settings={'experiment':'08_full_test_submission'}
+print('Cache prêt. Moments locaux :',MOMENTS,flush=True)
+
+CHUNK=5000
+ALLOW_REBUILT_BASIS=False # True : nouvelle variante, pas reproduction
+EXPORT_SUBMISSION=False # True seulement après vérification du règlement
+with threadpool_limits(limits=N_THREADS):
+    result=full_test(B, CHUNK, ALLOW_REBUILT_BASIS, EXPORT_SUBMISSION)
+display(result)
+OUTPUT
+Racine : c:\Users\akopo\OneDrive\Bureau\HiParis
+Chargement cache...
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Cache prêt. Moments locaux : {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+
+Reconstruction contrôlée E
+Reconstruction contrôlée I
+Audit local [{'target': 'V', 'pearson_archive': np.float64(0.9999999989310175), 'max_cal_delta': 4.1203467938732974e-05}, {'target': 'A', 'pearson_archive': np.float64(0.9999999994853617), 'max_cal_delta': 3.167406135817785e-05}]
+TEST 5000
+TEST 10000
+TEST 15000
+TEST 20000
+TEST 25000
+TEST 30000
+TEST 35000
+TEST 40000
+TEST 45000
+TEST 50000
+TEST 55000
+TEST 60000
+TEST 65000
+TEST 70000
+TEST 75000
+TEST 80000
+TEST 85000
+TEST 90000
+TEST 95000
+TEST 100000
+TEST 105000
+TEST 110000
+TEST 115000
+TEST 120000
+TEST 125000
+TEST 130000
+TEST 135000
+TEST 140000
+TEST 145000
+TEST 150000
+TEST 155000
+TEST 160000
+TEST 165000
+TEST 170000
+TEST 175000
+TEST 180000
+TEST 185000
+TEST 190000
+TEST 195000
+TEST 200000
+TEST 205000
+TEST 210000
+TEST 215000
+TEST 220000
+TEST 225000
+TEST 230000
+TEST 235000
+TEST 240000
+TEST 245000
+TEST 250000
+TEST 255000
+TEST 260000
+TEST 265000
+TEST 270000
+TEST 275000
+TEST 280000
+TEST 285000
+TEST 290000
+TEST 295000
+TEST 300000
+TEST 305000
+TEST 310000
+TEST 315000
+TEST 320000
+TEST 325000
+TEST 330000
+TEST 335000
+TEST 340000
+TEST 345000
+TEST 350000
+TEST 355000
+TEST 360000
+TEST 365000
+TEST 370000
+TEST 372812
+
+
+
+FILE 09_teacher_student_matrix.ipynb
+# Matrice Teacher–Student
+
+63 couples hors diagonale : chaque ancre familiale enseigne aux autres familles. R² et Pearson sur ref pour la reproduction du Teacher ; proxy pour le diagnostic émotionnel après gel.
+
+**Protocole :** cache 02, partition par texte, évaluation exploratoire sur proxy déjà consulté. Les nouveaux estimateurs ne sont pas ajustés sur ses valeurs. Moments locaux V=(0,485; 0,081), A=(0,518; 0,079), écart-type population. Rescaling après fusion ; 08 utilise le TEST complet, 13 est uniquement diagnostique.
+
+## Exécution
+Résultats dans `results/09_matrix/`. Ne pas choisir les variantes uniquement sur proxy.
+
+## Interprétation
+Comparer Pearson, Spearman et CCC. Bootstrap groupé exploratoire, non corrigé pour multiplicité. Validation indépendante nécessaire. Pour 08 vérifier `ei_reproduction.csv`, `local_reproduction.csv`, `full_distributions.csv`, `full_local_metrics.csv`.
+CODE
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow joblib threadpoolctl
+from pathlib import Path
+import sys
+ROOT=next((p for p in [Path.cwd(),*Path.cwd().parents] if (p/'data').is_dir() and (p/'notebooks').is_dir()),None)
+if ROOT is None: raise FileNotFoundError('Racine du projet introuvable : renseigner ROOT manuellement.')
+sys.path.insert(0,str(ROOT/'notebooks'))
+print('Racine :',ROOT,flush=True)
+from common import Bench, MOMENTS, threadpool_limits
+from research_next import *
+from IPython.display import display
+N_THREADS=2
+BOOTSTRAPS=200
+print('Chargement cache...',flush=True)
+B=Bench(ROOT,'09_matrix',threads=N_THREADS,boot=BOOTSTRAPS,allow_legacy=True)
+B.settings={'experiment':'09_teacher_student_matrix'}
+print('Cache prêt. Moments locaux :',MOMENTS,flush=True)
+
+with threadpool_limits(limits=N_THREADS):
+    matrix(B)
+    result=B.finish()
+matrix_report(B,result)
+display(result.groupby('target').head(10))
+OUTPUT
+Racine : c:\Users\akopo\OneDrive\Bureau\HiParis
+Chargement cache...
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Cache prêt. Moments locaux : {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+
+
+
+
+
+FILE 10_probabilistic_teacher.ipynb
+# Teacher probabiliste
+
+Facteur gaussien sur ancres familiales. Poids proportionnels aux loadings positifs divisés par les unicités régularisées. Comparer direct, Students et fusion. Les poids ne sont pas des fiabilités identifiées vis-à-vis de Y. Pondération globale estimée sur toutes les ancres du TRAIN, puis score excluant la famille du Student.
+
+**Protocole :** cache 02, partition par texte, évaluation exploratoire sur proxy déjà consulté. Les nouveaux estimateurs ne sont pas ajustés sur ses valeurs. Moments locaux V=(0,485; 0,081), A=(0,518; 0,079), écart-type population. Rescaling après fusion ; 08 utilise le TEST complet, 13 est uniquement diagnostique.
+
+## Exécution
+Résultats dans `results/10_probabilistic/`. Ne pas choisir les variantes uniquement sur proxy.
+
+## Interprétation
+Comparer Pearson, Spearman et CCC. Bootstrap groupé exploratoire, non corrigé pour multiplicité. Validation indépendante nécessaire. Pour 08 vérifier `ei_reproduction.csv`, `local_reproduction.csv`, `full_distributions.csv`, `full_local_metrics.csv`.
+CODE
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow joblib threadpoolctl
+from pathlib import Path
+import sys
+ROOT=next((p for p in [Path.cwd(),*Path.cwd().parents] if (p/'data').is_dir() and (p/'notebooks').is_dir()),None)
+if ROOT is None: raise FileNotFoundError('Racine du projet introuvable : renseigner ROOT manuellement.')
+sys.path.insert(0,str(ROOT/'notebooks'))
+print('Racine :',ROOT,flush=True)
+from common import Bench, MOMENTS, threadpool_limits
+from research_next import *
+from IPython.display import display
+N_THREADS=2
+BOOTSTRAPS=200
+print('Chargement cache...',flush=True)
+B=Bench(ROOT,'10_probabilistic',threads=N_THREADS,boot=BOOTSTRAPS,allow_legacy=True)
+B.settings={'experiment':'10_probabilistic_teacher'}
+print('Cache prêt. Moments locaux :',MOMENTS,flush=True)
+
+with threadpool_limits(limits=N_THREADS):
+    probabilistic(B)
+    result=B.finish()
+display(result.groupby('target').head(10))
+display(pd.read_csv(B.out/'factor_weights.csv'))
+OUTPUT
+Racine : c:\Users\akopo\OneDrive\Bureau\HiParis
+Chargement cache...
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Cache prêt. Moments locaux : {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+
+
+
+
+
+
+FILE 11_valence_semantic_modeling.ipynb
+# Modélisation sémantique de la valence
+
+Ridge sur TF-IDF creux, mots 1–2 et caractères 3–5, sans SVD. Teachers NRC, NRC+contexte, positionnement, complet. Textes natifs, pas stu_V historique. R² ref et comparaison proxy.
+
+**Protocole :** cache 02, partition par texte, évaluation exploratoire sur proxy déjà consulté. Les nouveaux estimateurs ne sont pas ajustés sur ses valeurs. Moments locaux V=(0,485; 0,081), A=(0,518; 0,079), écart-type population. Rescaling après fusion ; 08 utilise le TEST complet, 13 est uniquement diagnostique.
+
+## Exécution
+Résultats dans `results/11_valence/`. Ne pas choisir les variantes uniquement sur proxy.
+
+## Interprétation
+Comparer Pearson, Spearman et CCC. Bootstrap groupé exploratoire, non corrigé pour multiplicité. Validation indépendante nécessaire. Pour 08 vérifier `ei_reproduction.csv`, `local_reproduction.csv`, `full_distributions.csv`, `full_local_metrics.csv`.
+CODE
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow joblib threadpoolctl
+from pathlib import Path
+import sys
+ROOT=next((p for p in [Path.cwd(),*Path.cwd().parents] if (p/'data').is_dir() and (p/'notebooks').is_dir()),None)
+if ROOT is None: raise FileNotFoundError('Racine du projet introuvable : renseigner ROOT manuellement.')
+sys.path.insert(0,str(ROOT/'notebooks'))
+print('Racine :',ROOT,flush=True)
+from common import Bench, MOMENTS, threadpool_limits
+from research_next import *
+from IPython.display import display
+N_THREADS=2
+BOOTSTRAPS=200
+print('Chargement cache...',flush=True)
+B=Bench(ROOT,'11_valence',threads=N_THREADS,boot=BOOTSTRAPS,allow_legacy=True)
+B.settings={'experiment':'11_valence_semantic_modeling'}
+print('Cache prêt. Moments locaux :',MOMENTS,flush=True)
+
+MAX_FEATURES=60_000
+FIT_MAX=40_000
+with threadpool_limits(limits=N_THREADS):
+    valence(B, MAX_FEATURES, FIT_MAX)
+    result=B.finish()
+display(result.head(15))
+OUTPUT
+Racine : c:\Users\akopo\OneDrive\Bureau\HiParis
+Chargement cache...
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Cache prêt. Moments locaux : {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+
+word (40000, 60000) 3300884
+char (40000, 60000) 34308814
+
+
+
+
+
+FILE 12_output_transformations.ipynb
+# Transformations des sorties
+
+Reprendre prédictions gelées 04/05 et Two Feature. Identité, rang uniforme, rang gaussien, tanh, asinh, logistique, Yeo–Johnson. Distribution ajustée sur X évalué, diagnostic transductif local et non protocole de soumission.
+
+**Protocole :** cache 02, partition par texte, évaluation exploratoire sur proxy déjà consulté. Les nouveaux estimateurs ne sont pas ajustés sur ses valeurs. Moments locaux V=(0,485; 0,081), A=(0,518; 0,079), écart-type population. Rescaling après fusion ; 08 utilise le TEST complet, 13 est uniquement diagnostique.
+
+## Exécution
+Résultats dans `results/12_outputs/`. Ne pas choisir les variantes uniquement sur proxy.
+
+## Interprétation
+Comparer Pearson, Spearman et CCC. Bootstrap groupé exploratoire, non corrigé pour multiplicité. Validation indépendante nécessaire. Pour 08 vérifier `ei_reproduction.csv`, `local_reproduction.csv`, `full_distributions.csv`, `full_local_metrics.csv`.
+CODE
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow joblib threadpoolctl
+from pathlib import Path
+import sys
+ROOT=next((p for p in [Path.cwd(),*Path.cwd().parents] if (p/'data').is_dir() and (p/'notebooks').is_dir()),None)
+if ROOT is None: raise FileNotFoundError('Racine du projet introuvable : renseigner ROOT manuellement.')
+sys.path.insert(0,str(ROOT/'notebooks'))
+print('Racine :',ROOT,flush=True)
+from common import Bench, MOMENTS, threadpool_limits
+from research_next import *
+from IPython.display import display
+N_THREADS=2
+BOOTSTRAPS=200
+print('Chargement cache...',flush=True)
+B=Bench(ROOT,'12_outputs',threads=N_THREADS,boot=BOOTSTRAPS,allow_legacy=True)
+B.settings={'experiment':'12_output_transformations'}
+print('Cache prêt. Moments locaux :',MOMENTS,flush=True)
+
+with threadpool_limits(limits=N_THREADS):
+    outputs(B)
+    result=B.finish()
+display(result.groupby('target').head(12))
+OUTPUT
+Racine : c:\Users\akopo\OneDrive\Bureau\HiParis
+Chargement cache...
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Cache prêt. Moments locaux : {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+
+
+
+
+
+FILE 13_residual_text_analysis.ipynb
+# Analyse des erreurs textuelles
+
+Diagnostic uniquement : erreurs proxy définissent quatre groupes, seuil absolu 0,05. Jusqu’à 50 textes distincts par groupe et cible. Corrélations des résidus pour comprendre les erreurs, jamais pour créer des features directement.
+
+**Protocole :** cache 02, partition par texte, évaluation exploratoire sur proxy déjà consulté. Les nouveaux estimateurs ne sont pas ajustés sur ses valeurs. Moments locaux V=(0,485; 0,081), A=(0,518; 0,079), écart-type population. Rescaling après fusion ; 08 utilise le TEST complet, 13 est uniquement diagnostique.
+
+## Exécution
+Résultats dans `results/13_residuals/`. Ne pas choisir les variantes uniquement sur proxy.
+
+## Interprétation
+Comparer Pearson, Spearman et CCC. Bootstrap groupé exploratoire, non corrigé pour multiplicité. Validation indépendante nécessaire. Pour 08 vérifier `ei_reproduction.csv`, `local_reproduction.csv`, `full_distributions.csv`, `full_local_metrics.csv`.
+CODE
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow joblib threadpoolctl
+from pathlib import Path
+import sys
+ROOT=next((p for p in [Path.cwd(),*Path.cwd().parents] if (p/'data').is_dir() and (p/'notebooks').is_dir()),None)
+if ROOT is None: raise FileNotFoundError('Racine du projet introuvable : renseigner ROOT manuellement.')
+sys.path.insert(0,str(ROOT/'notebooks'))
+print('Racine :',ROOT,flush=True)
+from common import Bench, MOMENTS, threadpool_limits
+from research_next import *
+from IPython.display import display
+N_THREADS=2
+BOOTSTRAPS=200
+print('Chargement cache...',flush=True)
+B=Bench(ROOT,'13_residuals',threads=N_THREADS,boot=BOOTSTRAPS,allow_legacy=True)
+B.settings={'experiment':'13_residual_text_analysis'}
+print('Cache prêt. Moments locaux :',MOMENTS,flush=True)
+
+summary=residuals(B)
+display(summary)
+review=pd.read_csv(B.out/'texts_review.csv')
+display(review[['target','group','source','clean_text','y_proxy','tf','experts']].head(20))
+OUTPUT
+Racine : c:\Users\akopo\OneDrive\Bureau\HiParis
+Chargement cache...
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Cache prêt. Moments locaux : {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+
+
+
+
+FILE 14_two_feature_reverse_analysis.ipynb
+# Analyse des mécanismes Two Feature
+
+Reconstruire les features à partir des familles, mesurer R²/Pearson sur ref, évaluer résidus sur proxy. SVD02 du cache = proxy, pas axe historique. CSV facultatif avec id, stu_V et/ou tfidf_svd_02 historiques pour tous IDs du cache. Aucun Y dans ce fichier. Signe négatif du SVD historique non garanti sur proxy.
+
+**Protocole :** cache 02, partition par texte, évaluation exploratoire sur proxy déjà consulté. Les nouveaux estimateurs ne sont pas ajustés sur ses valeurs. Moments locaux V=(0,485; 0,081), A=(0,518; 0,079), écart-type population. Rescaling après fusion ; 08 utilise le TEST complet, 13 est uniquement diagnostique.
+
+## Exécution
+Résultats dans `results/14_reverse/`. Ne pas choisir les variantes uniquement sur proxy.
+
+## Interprétation
+Comparer Pearson, Spearman et CCC. Bootstrap groupé exploratoire, non corrigé pour multiplicité. Validation indépendante nécessaire. Pour 08 vérifier `ei_reproduction.csv`, `local_reproduction.csv`, `full_distributions.csv`, `full_local_metrics.csv`.
+CODE
+# %pip install numpy pandas scipy scikit-learn matplotlib pyarrow joblib threadpoolctl
+from pathlib import Path
+import sys
+ROOT=next((p for p in [Path.cwd(),*Path.cwd().parents] if (p/'data').is_dir() and (p/'notebooks').is_dir()),None)
+if ROOT is None: raise FileNotFoundError('Racine du projet introuvable : renseigner ROOT manuellement.')
+sys.path.insert(0,str(ROOT/'notebooks'))
+print('Racine :',ROOT,flush=True)
+from common import Bench, MOMENTS, threadpool_limits
+from research_next import *
+from IPython.display import display
+N_THREADS=2
+BOOTSTRAPS=200
+print('Chargement cache...',flush=True)
+B=Bench(ROOT,'14_reverse',threads=N_THREADS,boot=BOOTSTRAPS,allow_legacy=True)
+B.settings={'experiment':'14_two_feature_reverse_analysis'}
+print('Cache prêt. Moments locaux :',MOMENTS,flush=True)
+
+HISTORICAL_FEATURES=None
+# HISTORICAL_FEATURES=ROOT/'processed'/'two_feature_features.csv'
+with threadpool_limits(limits=N_THREADS):
+    reverse(B,HISTORICAL_FEATURES)
+    result=B.finish()
+display(result.groupby('target').head(12))
+display(pd.read_csv(B.out/'reconstruction_ref.csv').sort_values('r2_ref',ascending=False).head(15))
+OUTPUT
+Racine : c:\Users\akopo\OneDrive\Bureau\HiParis
+Chargement cache...
+Cache 02 historique sans manifeste : provenance E/I à vérifier (ne pas mélanger les bases).
+Fit / ref / eval: 45984 13660 3728
+Cache prêt. Moments locaux : {'V': (0.485, 0.081), 'A': (0.518, 0.079)}
+
+
+
+

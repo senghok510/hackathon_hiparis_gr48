@@ -1,0 +1,7 @@
+{"configs": [
+  {"name": "rg", "V": ["ALLrg"]},
+  {"name": "rg_src", "V": ["ALLrg", "SRC"]},
+  {"name": "rg_tok_ptz", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2"]},
+  {"name": "rg_tok_ptz_src", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2", "SRC"]},
+  {"name": "krr_rg_tok_src", "V": ["ALLrg", "TOK_base", "SRC"], "model": "krr"}
+ ], "ensembles": []}

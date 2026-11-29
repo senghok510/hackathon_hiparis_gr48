@@ -1,0 +1,18 @@
+[
+  {
+    "kind": "full",
+    "file": "HiParis_scientific_handover_20261129_full.zip",
+    "bytes": 2381747672,
+    "sha256": "639a3f91f515e61f9373dc02f5522224c049950f7e0745c4d0558c5d9cefe701",
+    "entries": 728,
+    "crc_verified": true
+  },
+  {
+    "kind": "code_and_paper",
+    "file": "HiParis_scientific_handover_20261129_code_and_paper.zip",
+    "bytes": 18134349,
+    "sha256": "685b89b0d0023ac81dc5615c94845c76d1de35757aa8a542190e138b5fbd4db6",
+    "entries": 622,
+    "crc_verified": true
+  }
+]

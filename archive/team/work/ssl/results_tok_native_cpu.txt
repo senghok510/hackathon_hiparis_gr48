@@ -1,0 +1,12 @@
+### data/tok_native/tokfeat_native_cpu.parquet
+zero-shot (Spearman on mock test; all, assemblee, senat, uk_commons, us_congress; known-moment CCC linear / gaussian shape)
+  tok_pexcl                                        A  0.487 |  0.714  0.790  0.012  0.130 | ccc 0.377 g 0.485
+  tok_pq                                           A  0.580 |  0.634  0.717  0.167  0.523 | ccc 0.152 g 0.501
+  tok_pell                                         A  0.233 |  0.602  0.556  0.112  0.287 | ccc 0.081 g 0.218
+  tok_cV                                           V  0.089 | -0.105 -0.108  0.492  0.417 | ccc 0.049 g 0.112
+  tok_cA                                           A  0.096 | -0.043  0.072  0.228  0.307 | ccc 0.113 g 0.117
+  tok_cD                                           V  0.070 | -0.153 -0.166  0.268  0.082 | ccc 0.042 g 0.068
+  tok_pexcl_sum                                    A  0.553 |  0.751  0.820  0.231  0.684 | ccc 0.449 g 0.534
+tm_* (128) alone                               V[0.391 0.498 0.540 0.584]  A[0.743 0.767 0.780 0.794]   shaped V[0.382 0.483 0.528 0.576] A[0.733 0.743 0.763 0.777]
+tm_* + raw214                                  V[0.517 0.591 0.636 0.674]  A[0.815 0.829 0.843 0.856]   shaped V[0.506 0.578 0.628 0.669] A[0.813 0.819 0.840 0.852]
+tm_* + baseline                                V[0.585 0.656 0.688 0.719]  A[0.819 0.840 0.857 0.870]   shaped V[0.575 0.649 0.679 0.715] A[0.818 0.830 0.854 0.866]

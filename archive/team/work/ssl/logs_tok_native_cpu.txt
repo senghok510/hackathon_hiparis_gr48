@@ -1,0 +1,8 @@
+train rows 689306
+params 9.267569 M
+step 0 0.0min mlm=11.110 punct=1.980 q=0.701 nrc=0.335 adv=0.000
+step 500 12.0min mlm=82.061 punct=5.223 q=1.965 nrc=0.990 adv=0.000
+step 1000 23.3min mlm=67.262 punct=4.306 q=1.619 nrc=0.888 adv=0.000
+step 1500 33.2min mlm=64.778 punct=4.516 q=1.795 nrc=0.881 adv=0.000
+time budget reached at step 1589
+done

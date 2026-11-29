@@ -1,0 +1,56 @@
+{
+  "pca_all_64": {
+    "file": "/home/nucrow/W/HiParis/Hickathon Work Codex/experiments/democracy_ssl_20261129/submissions/pca_all_64.csv",
+    "rows": 372812,
+    "columns": [
+      "id",
+      "valence_chunks_weighted_mean",
+      "arousal_chunks_weighted_mean"
+    ],
+    "ids_match_template_and_test_order": true,
+    "mean": [
+      0.48500000000048166,
+      0.5180000000007164
+    ],
+    "population_sd": [
+      0.08100000000150284,
+      0.07900000000037843
+    ],
+    "min": [
+      0.0734893759,
+      0.17451188
+    ],
+    "max": [
+      0.9266787457,
+      0.8126184891
+    ],
+    "calibration": "affine across full test set; no clipping required"
+  },
+  "rbf_dae32": {
+    "file": "/home/nucrow/W/HiParis/Hickathon Work Codex/experiments/democracy_ssl_20261129/submissions/rbf_dae32.csv",
+    "rows": 372812,
+    "columns": [
+      "id",
+      "valence_chunks_weighted_mean",
+      "arousal_chunks_weighted_mean"
+    ],
+    "ids_match_template_and_test_order": true,
+    "mean": [
+      0.4849999999996047,
+      0.5180000000008615
+    ],
+    "population_sd": [
+      0.08099999999864678,
+      0.07900000000007854
+    ],
+    "min": [
+      0.0324499187,
+      0.3086577087
+    ],
+    "max": [
+      0.9218049984,
+      0.7836791441
+    ],
+    "calibration": "affine across full test set; no clipping required"
+  }
+}

@@ -1,0 +1,11 @@
+# Optional upstream token / translation / historical feature training only.
+# Core final-head replay and inference need requirements-core.txt instead.
+torch==2.15.0
+transformers==5.24.0
+ctranslate2==4.9.1
+sentencepiece
+sacremoses
+gensim
+matplotlib
+nbformat
+jupyter

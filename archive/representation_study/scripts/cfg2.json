@@ -1,0 +1,18 @@
+{"configs": [
+  {"name": "rg", "V": ["ALLrg"]},
+  {"name": "rg_tok", "V": ["ALLrg", "TOK_base"]},
+  {"name": "rg_tok_ptz", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2"]},
+  {"name": "krr_rg_tok", "V": ["ALLrg", "TOK_base"], "model": "krr"},
+  {"name": "krr_rg_tok_ptz", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2"], "model": "krr"},
+  {"name": "rg_tok_ptz3", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2", "PTZ_nrc_from_sem_v2"]},
+  {"name": "rg_tok_ptz_excl", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2"], "A": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2", "PTZ_excl_from_content_fr_v2"]},
+  {"name": "rg_tok_ptz_sif_lex", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2", "SIF", "LEX"]},
+  {"name": "krr_rg_tok_ptz_sif_lex", "V": ["ALLrg", "TOK_base", "PTZ_nrc_from_glove_v2", "PTZ_cross_from_sem_v2", "SIF", "LEX"], "model": "krr"},
+  {"name": "rg_dae128_tok", "V": ["ALLrg", "LAT_dae128", "TOK_base"]}
+ ],
+ "ensembles": [
+  {"name": "ens_small", "members": ["rg_tok_ptz", "krr_rg_tok", "rg_tok"]},
+  {"name": "ens_b", "members": ["rg_tok_ptz", "krr_rg_tok", "krr_rg_tok_ptz", "rg_tok_ptz_sif_lex", "krr_rg_tok_ptz_sif_lex"]},
+  {"name": "ens_c", "members": ["krr_rg_tok", "krr_rg_tok_ptz", "krr_rg_tok_ptz_sif_lex"]}
+ ],
+ "submit": "ens_b"}

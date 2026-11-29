@@ -1,0 +1,41 @@
+Target moments: {'V': {'mean': np.float64(0.4847), 'sd': np.float64(0.08110000000000002)}, 'A': {'mean': np.float64(0.5181), 'sd': np.float64(0.0788)}}
+Leaderboard: W1_principal.csv 0.38418 0.2801
+Leaderboard: B4_quartile4.csv 0.41084 0.27228
+Leaderboard: proxy_x2.5.csv 0.42452 0.38303
+Leaderboard: submission_P4_phi.csv 0.38617 0.58054
+Leaderboard: submission_two_feature.csv 0.59625 0.73081
+Leaderboard: submission_M3.csv 0.40327 0.27917
+Leaderboard: submission_lightgbm.csv 0.39035 0.24521
+Leaderboard: submission_gam.csv 0.40478 0.34815
+Leaderboard: arousal_ridge_stack_nrc.csv nan 0.40852
+Leaderboard: T1_rangnormal.csv 0.4307 0.38309
+Leaderboard: two_feature_rescaled.csv 0.59625 0.73081
+Leaderboard: two_feature_rescaled_m045_s070.csv 0.59625 0.73081
+Leaderboard: two_feature_rescaled_m057_s070.csv 0.59625 0.73081
+Leaderboard: submission_ens_e.csv 0.71128 0.83797
+Leaderboard: ensemble_manual_oof_simplex.csv 0.7015 0.82992
+Leaderboard: pred_test_v3_manual_blend.csv 0.73739 0.85612
+Leaderboard: pca_all_64.csv 0.59874 0.78912
+Leaderboard: rbf_dae32.csv 0.6436 0.81071
+Leaderboard: pred_test_v3_candidate.csv 0.62696 0.7672
+Leaderboard: direct_extra_trees.csv 0.6851 0.81975
+Ashot archive: 02_multiview 172 signals
+Ashot archive: 03_two_feature 34 signals
+Ashot archive: 04_teachers 55 signals
+Ashot archive: 05_latent 14 signals
+Ashot archive: 06_regimes 12 signals
+Ashot archive: 07_chunks 54 signals
+Ashot archive: 09_matrix 87 signals
+Ashot archive: 10_probabilistic 20 signals
+Ashot archive: 11_valence 16 signals
+Ashot archive: 12_outputs 44 signals
+Ashot archive: 14_reverse 11 signals
+scope                        mock_moment_matched           full_test_moment_matched          
+target                                         V         A                        V         A
+name                                                                                         
+ashot_01_experts_identity               0.534475  0.773012                 0.534383  0.772788
+ashot_02_experts_tanh_A                 0.534475  0.799072                 0.534383  0.798815
+ashot_03_trees75_experts25              0.698782  0.844612                 0.698726  0.844262
+ashot_04_simplex75_experts25            0.699648  0.844548                 0.699605  0.844201
+Evaluation group columns: ['source', 'date', 'text_group', 'seen_in_train', 'longueur', 'couverture']
+COMPLETE /home/nucrow/W/HiParis/Hickathon/work/analysis/ashot_integration_20261129 /home/nucrow/W/HiParis/Hickathon/work/submissions/ashot_20261129

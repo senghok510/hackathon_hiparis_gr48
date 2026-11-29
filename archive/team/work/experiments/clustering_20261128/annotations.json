@@ -1,0 +1,392 @@
+{
+  "topic_en128_cos__kmeans_full__32": {
+    "0": {
+      "title": "Education and children",
+      "kind": "topic"
+    },
+    "1": {
+      "title": "Health and care",
+      "kind": "topic"
+    },
+    "2": {
+      "title": "War Iraq and military security",
+      "kind": "topic"
+    },
+    "3": {
+      "title": "School achievements and awards",
+      "kind": "topic"
+    },
+    "4": {
+      "title": "US floor negotiations",
+      "kind": "procedure"
+    },
+    "5": {
+      "title": "UK party competition",
+      "kind": "rhetoric"
+    },
+    "6": {
+      "title": "Police and crime",
+      "kind": "topic"
+    },
+    "7": {
+      "title": "International and national statements",
+      "kind": "mixed"
+    },
+    "8": {
+      "title": "Retrospective voting statements",
+      "kind": "procedure"
+    },
+    "9": {
+      "title": "Inviting agreement and questioning",
+      "kind": "rhetoric"
+    },
+    "10": {
+      "title": "Members titles and geographic references",
+      "kind": "mixed"
+    },
+    "11": {
+      "title": "Points of order",
+      "kind": "procedure"
+    },
+    "12": {
+      "title": "Tributes and public service",
+      "kind": "topic"
+    },
+    "13": {
+      "title": "European Union and treaties",
+      "kind": "topic"
+    },
+    "14": {
+      "title": "People work and support",
+      "kind": "mixed"
+    },
+    "15": {
+      "title": "The word new across different contexts",
+      "kind": "artifact"
+    },
+    "16": {
+      "title": "Taxation and household income",
+      "kind": "topic"
+    },
+    "17": {
+      "title": "Unanimous consent requests",
+      "kind": "procedure"
+    },
+    "18": {
+      "title": "Energy and climate",
+      "kind": "topic"
+    },
+    "19": {
+      "title": "Advocacy for legislation",
+      "kind": "mixed"
+    },
+    "20": {
+      "title": "Local government and housing",
+      "kind": "topic"
+    },
+    "21": {
+      "title": "Committee meeting authorizations",
+      "kind": "procedure"
+    },
+    "22": {
+      "title": "General debate and reports",
+      "kind": "mixed"
+    },
+    "23": {
+      "title": "Industry and trade",
+      "kind": "topic"
+    },
+    "24": {
+      "title": "Generic intentions and assurances",
+      "kind": "mixed"
+    },
+    "25": {
+      "title": "US partisan argument",
+      "kind": "rhetoric"
+    },
+    "26": {
+      "title": "Human rights and freedoms",
+      "kind": "topic"
+    },
+    "27": {
+      "title": "Budget spending and debt",
+      "kind": "topic"
+    },
+    "28": {
+      "title": "Passing bills and reconsidering motions",
+      "kind": "procedure"
+    },
+    "29": {
+      "title": "Veterans and remembrance",
+      "kind": "topic"
+    },
+    "30": {
+      "title": "Small businesses",
+      "kind": "topic"
+    },
+    "31": {
+      "title": "Northern Ireland",
+      "kind": "topic"
+    }
+  },
+  "topic_fr128_cos__kmeans_full__32": {
+    "0": {
+      "title": "Social housing",
+      "kind": "topic"
+    },
+    "1": {
+      "title": "Durations ages and numbers of years",
+      "kind": "mixed"
+    },
+    "2": {
+      "title": "Appropriations and amounts of public funding",
+      "kind": "topic"
+    },
+    "3": {
+      "title": "General debate",
+      "kind": "mixed"
+    },
+    "4": {
+      "title": "France and international affairs",
+      "kind": "topic"
+    },
+    "5": {
+      "title": "Businesses employment and labour",
+      "kind": "topic"
+    },
+    "6": {
+      "title": "Drafting legal text",
+      "kind": "procedure"
+    },
+    "7": {
+      "title": "Session agenda and parliamentary rules",
+      "kind": "procedure"
+    },
+    "8": {
+      "title": "Local government finance",
+      "kind": "topic"
+    },
+    "9": {
+      "title": "Direct addresses and challenges",
+      "kind": "rhetoric"
+    },
+    "10": {
+      "title": "Generic implementation language",
+      "kind": "mixed"
+    },
+    "11": {
+      "title": "Social security and its financing",
+      "kind": "topic"
+    },
+    "12": {
+      "title": "Education children and schools",
+      "kind": "topic"
+    },
+    "13": {
+      "title": "Lists of amendment sponsors",
+      "kind": "procedure"
+    },
+    "14": {
+      "title": "Municipalities and intermunicipal bodies",
+      "kind": "topic"
+    },
+    "15": {
+      "title": "The phrase bon sens and related uses",
+      "kind": "mixed"
+    },
+    "16": {
+      "title": "Legal arguments and commission opinions",
+      "kind": "mixed"
+    },
+    "17": {
+      "title": "The phrase lutte contre across different policies",
+      "kind": "rhetoric"
+    },
+    "18": {
+      "title": "Standard tax compensation clauses",
+      "kind": "procedure"
+    },
+    "19": {
+      "title": "Healthcare and medical professionals",
+      "kind": "topic"
+    },
+    "20": {
+      "title": "Disability eldercare and dependence",
+      "kind": "topic"
+    },
+    "21": {
+      "title": "Communist group amendment sponsorship",
+      "kind": "procedure"
+    },
+    "22": {
+      "title": "Budget deficit and public finances",
+      "kind": "topic"
+    },
+    "23": {
+      "title": "Energy and electricity",
+      "kind": "topic"
+    },
+    "24": {
+      "title": "Agriculture and producers",
+      "kind": "topic"
+    },
+    "25": {
+      "title": "European Union",
+      "kind": "topic"
+    },
+    "26": {
+      "title": "Requests for formal divisions",
+      "kind": "procedure"
+    },
+    "27": {
+      "title": "Socialist group amendment sponsorship",
+      "kind": "procedure"
+    },
+    "28": {
+      "title": "The phrase certain nombre",
+      "kind": "artifact"
+    },
+    "29": {
+      "title": "Territorial and overseas development",
+      "kind": "mixed"
+    },
+    "30": {
+      "title": "Applause protests and stage cues",
+      "kind": "rhetoric"
+    },
+    "31": {
+      "title": "Finance bill debate",
+      "kind": "mixed"
+    }
+  },
+  "glove50_cos__kmeans_full__32": {
+    "0": {
+      "title": "Care families and public needs",
+      "kind": "topic"
+    },
+    "1": {
+      "title": "Government and ministers",
+      "kind": "mixed"
+    },
+    "2": {
+      "title": "Generic debate and intentions",
+      "kind": "mixed"
+    },
+    "3": {
+      "title": "Giving the floor for an amendment",
+      "kind": "procedure"
+    },
+    "4": {
+      "title": "Money taxation and numerical amounts",
+      "kind": "topic"
+    },
+    "5": {
+      "title": "Maintaining or withdrawing amendments",
+      "kind": "procedure"
+    },
+    "6": {
+      "title": "Thanks and short requests",
+      "kind": "mixed"
+    },
+    "7": {
+      "title": "Yielding and requesting recorded votes",
+      "kind": "procedure"
+    },
+    "8": {
+      "title": "Committee and ministerial business",
+      "kind": "mixed"
+    },
+    "9": {
+      "title": "Yielding speaking time",
+      "kind": "procedure"
+    },
+    "10": {
+      "title": "Legal drafting",
+      "kind": "procedure"
+    },
+    "11": {
+      "title": "Giving the floor and ministerial questions",
+      "kind": "procedure"
+    },
+    "12": {
+      "title": "Legislation and amendment arguments",
+      "kind": "mixed"
+    },
+    "13": {
+      "title": "Yielding with permission to revise remarks",
+      "kind": "procedure"
+    },
+    "14": {
+      "title": "Broad argument in French",
+      "kind": "mixed"
+    },
+    "15": {
+      "title": "Motions consent and reconsideration",
+      "kind": "procedure"
+    },
+    "16": {
+      "title": "Brief evaluative reactions",
+      "kind": "rhetoric"
+    },
+    "17": {
+      "title": "Time reservations and addresses",
+      "kind": "procedure"
+    },
+    "18": {
+      "title": "Brief agreement and evaluation",
+      "kind": "rhetoric"
+    },
+    "19": {
+      "title": "Brief confirmations and inquiries",
+      "kind": "mixed"
+    },
+    "20": {
+      "title": "Tributes honours and remembrance",
+      "kind": "topic"
+    },
+    "21": {
+      "title": "Short direct addresses",
+      "kind": "mixed"
+    },
+    "22": {
+      "title": "Giving the floor to named speakers",
+      "kind": "procedure"
+    },
+    "23": {
+      "title": "Development services and funding",
+      "kind": "mixed"
+    },
+    "24": {
+      "title": "UK parliamentary addresses and debate",
+      "kind": "mixed"
+    },
+    "25": {
+      "title": "Supporting amendments and other requests",
+      "kind": "mixed"
+    },
+    "26": {
+      "title": "General spoken argument",
+      "kind": "mixed"
+    },
+    "27": {
+      "title": "Short lexical outliers and names",
+      "kind": "artifact"
+    },
+    "28": {
+      "title": "Unanimous consent and adjournment",
+      "kind": "procedure"
+    },
+    "29": {
+      "title": "Putting amendments to the vote",
+      "kind": "procedure"
+    },
+    "30": {
+      "title": "Senate amendment sponsor lists",
+      "kind": "procedure"
+    },
+    "31": {
+      "title": "Short denials and challenges",
+      "kind": "mixed"
+    }
+  }
+}

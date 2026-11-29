@@ -1,0 +1,7 @@
+candidate,reference,target,delta,low,high
+ashot_02_experts_tanh_A,ashot_01_experts_identity,V,0.0,0.0,0.0
+ashot_02_experts_tanh_A,ashot_01_experts_identity,A,0.026060325482424873,0.016532190106463705,0.03726761521164202
+ashot_03_trees75_experts25,ensemble_direct_trees.csv,V,-0.0007790962337634877,-0.00538516141307562,0.0038023160461627663
+ashot_03_trees75_experts25,ensemble_direct_trees.csv,A,0.01425752706440453,0.009711983061400063,0.01804090257095804
+ashot_04_simplex75_experts25,ensemble_manual_oof_simplex.csv,V,-0.0018517124775083715,-0.006613996617296369,0.0027240240038996217
+ashot_04_simplex75_experts25,ensemble_manual_oof_simplex.csv,A,0.014628055892542458,0.010352374678260773,0.01843793991353292

@@ -1,0 +1,124 @@
+{
+  "ashot_01_experts_identity.csv": {
+    "rows": 372812,
+    "schema": true,
+    "template_ids": true,
+    "finite_bounded": true,
+    "mean": [
+      0.4849999999999932,
+      0.517999999999996
+    ],
+    "population_sd": [
+      0.08099999999998195,
+      0.07899999999999177
+    ]
+  },
+  "ashot_02_experts_tanh_A.csv": {
+    "rows": 372812,
+    "schema": true,
+    "template_ids": true,
+    "finite_bounded": true,
+    "mean": [
+      0.4849999999999932,
+      0.5179999999999931
+    ],
+    "population_sd": [
+      0.08099999999998195,
+      0.07899999999999102
+    ]
+  },
+  "pred_test_v3_candidate.csv": {
+    "rows": 372812,
+    "schema": true,
+    "template_ids": true,
+    "finite_bounded": true,
+    "mean": [
+      0.4925236006396262,
+      0.47001498383714846
+    ],
+    "population_sd": [
+      0.12799640353149747,
+      0.14861095479419426
+    ]
+  },
+  "pred_test_v3_manual_blend.csv": {
+    "rows": 372812,
+    "schema": true,
+    "template_ids": true,
+    "finite_bounded": true,
+    "mean": [
+      0.48499999999999993,
+      0.518
+    ],
+    "population_sd": [
+      0.08099989136600262,
+      0.07899989404832425
+    ]
+  },
+  "separation": {
+    "annotation_rows": 622,
+    "annotation_text_groups": 580,
+    "mock_rows": 3728,
+    "mock_text_groups": 3446,
+    "id_overlap": 0,
+    "exact_text_overlap": 0
+  },
+  "recovered_training_selection": {
+    "python": "3.14.4",
+    "rows": 622,
+    "features": 636,
+    "weights_source": "historical manual 10-fold OOF selection",
+    "V": {
+      "ridge_weight": 0.2,
+      "lightgbm_weight": 0.8,
+      "ridge_alpha": 562.341325190349
+    },
+    "A": {
+      "ridge_weight": 0.7000000000000001,
+      "lightgbm_weight": 0.29999999999999993,
+      "ridge_alpha": 1000.0
+    }
+  },
+  "reproduced_manual_from_features.csv": {
+    "maximum_absolute_difference": {
+      "V": 5.004330283497893e-13,
+      "A": 5.002664948960955e-13
+    },
+    "all_test_rows": true
+  },
+  "reproduced_ashot_identity.csv": {
+    "maximum_absolute_difference": {
+      "V": 1.000088900582341e-12,
+      "A": 1.000088900582341e-12
+    },
+    "all_test_rows": true
+  },
+  "relocated_replay": {
+    "pred_test_v3_manual_blend": {
+      "rows": 372812,
+      "maximum_absolute_difference": 9.992007221626409e-15,
+      "mean": {
+        "valence_chunks_weighted_mean": 0.4849999999999995,
+        "arousal_chunks_weighted_mean": 0.5179999999999999
+      },
+      "population_sd": {
+        "valence_chunks_weighted_mean": 0.08099989136600036,
+        "arousal_chunks_weighted_mean": 0.07899989404832643
+      }
+    },
+    "ashot_experts_identity": {
+      "rows": 372812,
+      "maximum_absolute_difference": 5.000444502911705e-13,
+      "mean": {
+        "valence_chunks_weighted_mean": 0.48500000000000004,
+        "arousal_chunks_weighted_mean": 0.5179999999999999
+      },
+      "population_sd": {
+        "valence_chunks_weighted_mean": 0.081,
+        "arousal_chunks_weighted_mean": 0.07900000000000001
+      }
+    }
+  },
+  "authored_document_links": "all resolve",
+  "upstream_token_checkpoint": "not included; final feature exports and final head reproduction are included"
+}

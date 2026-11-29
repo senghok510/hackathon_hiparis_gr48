@@ -1,0 +1,25 @@
+{
+  "configurations": 121,
+  "cluster_profiles": 3960,
+  "views": 10,
+  "readouts": 44,
+  "feature_artifacts": {
+    "amendment_number": {
+      "n": 2347,
+      "en_negation_positive": 0.9889220281210055,
+      "native_negation_positive": 0.5999147848317,
+      "cached_support": 0.9948870899020026,
+      "cached_number_no": 0.9846612697060076,
+      "en_cooperation_mean": 0.09742359653008095,
+      "number_no_and_en_negation": 0.9846612697060076
+    },
+    "floor": {
+      "n": 1455,
+      "cached_floor": 0.8501718213058419,
+      "single_hit": 0.7518900343642612,
+      "exact_floor_vad": 0.6536082474226804,
+      "mean_arousal": 0.2569135401180069,
+      "median_arousal": 0.229999989
+    }
+  }
+}

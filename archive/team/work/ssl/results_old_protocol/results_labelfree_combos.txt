@@ -1,0 +1,34 @@
+label-free composites, equal weights on rank-normal scores (AN SEN UK US)
+A v2_A                                                       sp 0.755 |  0.768  0.829  0.423  0.759 | ccc_n200 0.718 oracle 0.734
+A v2_A + tok_pexcl_sum                                       sp 0.800 |  0.813  0.860  0.434  0.791 | ccc_n200 0.757 oracle 0.779
+A v2_A + tok_pexcl_sum + quest_pred                          sp 0.809 |  0.811  0.877  0.555  0.757 | ccc_n200 0.762 oracle 0.780
+A v2_A + tok_pexcl_sum + quest_pred + extneg_pred            sp 0.794 |  0.782  0.852  0.566  0.793 | ccc_n200 0.764 oracle 0.772
+A v2_A + [mean of pexcl, quest, extneg, nrcA_q90 preds]      sp 0.806 |  0.797  0.858  0.521  0.839 | ccc_n200 0.766 oracle 0.782
+V v2_V                                                       sp 0.589 |  0.649  0.598  0.502  0.620 | ccc_n200 0.604 oracle 0.623
+V v2_V + nrcV_q10_pred (+proc neutral)                       sp 0.592 |  0.621  0.584  0.521  0.602 | ccc_n200 0.601 oracle 0.613
+V v2_V + [mean of nrcV_q10, -extneg, -negation preds] (+proc neutral) sp 0.621 |  0.674  0.623  0.538  0.616 | ccc_n200 0.625 oracle 0.634
+V 2*v2_V + [mean of nrcV_q10, -extneg, -negation preds] (+proc neutral) sp 0.608 |  0.667  0.618  0.527  0.615 | ccc_n200 0.618 oracle 0.636
+
+same composites on the 15k proxy POOL (train rows held out from every pretext/token model)
+A v2_A                                         sp 0.773 |  0.806  0.817  0.424  0.742 | ccc oracle 0.755
+A v2_A + tok_pexcl_sum                         sp 0.807 |  0.838  0.814  0.405  0.802 | ccc oracle 0.795
+A v2_A + [pexcl, quest, extneg, nrcA_q90]      sp 0.818 |  0.829  0.856  0.534  0.812 | ccc oracle 0.794
+V v2_V                                         sp 0.552 |  0.582  0.544  0.504  0.601 | ccc oracle 0.585
+V v2_V + [nrcV_q10, -extneg, -negation]        sp 0.582 |  0.603  0.573  0.539  0.594 | ccc oracle 0.603
+
+v3 arousal composite with the "!" restorer from each token model (mock test | pool Spearman)
+  GPU base                       test: sp 0.806 | 0.797 0.858 0.521 0.839 | ccc_n200 0.766
+  GPU base                       pool: sp 0.818 | 0.829 0.856 0.534 0.812
+  CPU small (35 min, 12 cores)   test: sp 0.804 | 0.786 0.854 0.523 0.843 | ccc_n200 0.762
+  CPU small (35 min, 12 cores)   pool: sp 0.817 | 0.821 0.857 0.543 0.815
+
+v3 composites: translation-dependent vs translation-free components (Spearman: mock test | 15k pool)
+A v2 only                                                    test 0.755 (0.77 0.83 0.42 0.76) | pool 0.773 (0.81 0.82 0.42 0.74) | ccc_n200 0.718
+A v3 [text_en GPU restorer, TF-IDF pretexts]                 test 0.806 (0.80 0.86 0.52 0.84) | pool 0.818 (0.83 0.86 0.53 0.81) | ccc_n200 0.766
+A v3 [native GPU restorer, TF-IDF pretexts]                  test 0.806 (0.80 0.86 0.51 0.84) | pool 0.818 (0.83 0.86 0.52 0.81) | ccc_n200 0.765
+A v3 [text_en CPU restorer, TF-IDF pretexts]                 test 0.804 (0.79 0.85 0.52 0.84) | pool 0.817 (0.82 0.86 0.54 0.82) | ccc_n200 0.762
+A v3 [native restorer, no-TF-IDF pretexts] = translation-free test 0.803 (0.80 0.86 0.50 0.83) | pool 0.814 (0.83 0.86 0.51 0.80) | ccc_n200 0.763
+V v2 only                                                    test 0.589 (0.65 0.60 0.50 0.62) | pool 0.552 (0.58 0.54 0.50 0.60) | ccc_n200 0.604
+V v3 [TF-IDF pretexts]                                       test 0.621 (0.67 0.62 0.54 0.62) | pool 0.582 (0.60 0.57 0.54 0.59) | ccc_n200 0.625
+V v3 [no-TF-IDF pretexts] = translation-free                 test 0.618 (0.67 0.62 0.53 0.61) | pool 0.583 (0.61 0.58 0.53 0.59) | ccc_n200 0.623
+A v3 translation-free with the CPU-trained NATIVE restorer: test sp 0.796 | pool sp 0.804 | ccc_n200 0.755

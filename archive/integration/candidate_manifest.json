@@ -1,0 +1,26 @@
+[
+  {
+    "name": "ashot_01_experts_identity",
+    "path": "/home/nucrow/W/HiParis/Hickathon/work/submissions/ashot_20261129/ashot_01_experts_identity.csv",
+    "sha256": "0955e50e96df16e8e7265ca9799173e824b78828e007fa3f3aa37891428d4a04",
+    "recipe": "Eight Gaussian-midrank experts V; seven uniform-midrank experts A. Identity output shape."
+  },
+  {
+    "name": "ashot_02_experts_tanh_A",
+    "path": "/home/nucrow/W/HiParis/Hickathon/work/submissions/ashot_20261129/ashot_02_experts_tanh_A.csv",
+    "sha256": "f6a1d4e29782aa0fb020e768edcce77d9743bbacb3a8e5c40d7e57709dc457b5",
+    "recipe": "Same V. A = tanh(z(experts_A)), followed by moment matching."
+  },
+  {
+    "name": "ashot_03_trees75_experts25",
+    "path": "/home/nucrow/W/HiParis/Hickathon/work/submissions/ashot_20261129/ashot_03_trees75_experts25.csv",
+    "sha256": "37bf8816f14b58a2fdecfd4f89809561708b2687748074362eb79cb73ff44461",
+    "recipe": "0.75*z(ensemble_direct_trees) + 0.25*z(Ashot experts), with tanh on experts A before fusion."
+  },
+  {
+    "name": "ashot_04_simplex75_experts25",
+    "path": "/home/nucrow/W/HiParis/Hickathon/work/submissions/ashot_20261129/ashot_04_simplex75_experts25.csv",
+    "sha256": "711a1b768433867874ed17f1df6d34b9a6bb381d2372835766794ed6f5253534",
+    "recipe": "0.75*z(ensemble_manual_oof_simplex) + 0.25*z(Ashot experts), with tanh on experts A before fusion."
+  }
+]

@@ -1,0 +1,325 @@
+[
+  {
+    "model": "pca16",
+    "variance": 0.4149431586265564,
+    "seconds": 0.8482203483581543
+  },
+  {
+    "model": "pca32",
+    "variance": 0.5612074136734009,
+    "seconds": 1.3989262580871582
+  },
+  {
+    "model": "pca64",
+    "variance": 0.7276774644851685,
+    "seconds": 2.916713237762451
+  },
+  {
+    "model": "cca",
+    "canonical_correlations": [
+      0.9578374994236305,
+      0.918049945071927,
+      0.887033765182708,
+      0.8475907935956588,
+      0.8293539632325571,
+      0.8203327040227434,
+      0.7785372287963546,
+      0.7658722999272849,
+      0.7509904000262078,
+      0.7399147581279605,
+      0.6943877119441144,
+      0.675298041877368,
+      0.6595597715693514,
+      0.6476363130496926,
+      0.6334508212616167,
+      0.6158259707722811,
+      0.5956540877677403,
+      0.5753400362268258,
+      0.5559707332198418,
+      0.5357368902403448,
+      0.5166006357638386,
+      0.5083072751966038,
+      0.5046143685170162,
+      0.49785211243135086,
+      0.4874770696303416,
+      0.4665058028189368,
+      0.4582281603226207,
+      0.44188945569328414,
+      0.432446700041837,
+      0.4007710245080386,
+      0.39485621534545523,
+      0.38399509799977644
+    ]
+  },
+  {
+    "model": "glove_to_nrc_ridge",
+    "target_columns": [
+      "nrc_hit_count_log",
+      "nrc_word_coverage",
+      "nrc_V_mean",
+      "nrc_V_std",
+      "nrc_V_min",
+      "nrc_V_max",
+      "nrc_V_median",
+      "nrc_V_q10",
+      "nrc_V_q90",
+      "nrc_V_fraction_below_040",
+      "nrc_V_fraction_above_060",
+      "nrc_V_mean_abs_neutral",
+      "nrc_A_mean",
+      "nrc_A_std",
+      "nrc_A_min",
+      "nrc_A_max",
+      "nrc_A_median",
+      "nrc_A_q10",
+      "nrc_A_q90",
+      "nrc_A_fraction_below_040",
+      "nrc_A_fraction_above_060",
+      "nrc_A_mean_abs_neutral",
+      "nrc_D_mean",
+      "nrc_D_std",
+      "nrc_D_min",
+      "nrc_D_max",
+      "nrc_D_median",
+      "nrc_D_q10",
+      "nrc_D_q90",
+      "nrc_D_fraction_below_040",
+      "nrc_D_fraction_above_060",
+      "nrc_D_mean_abs_neutral"
+    ],
+    "eval_pretext_mse": 0.9243391752243042
+  },
+  {
+    "model": "glove_to_nrc_mlp",
+    "pretext_holdout_loss": 0.4755817949771881,
+    "epochs": 20,
+    "seconds": 28.38497233390808
+  },
+  {
+    "model": "wordsvd_to_nrc_ridge",
+    "target_columns": [
+      "nrc_hit_count_log",
+      "nrc_word_coverage",
+      "nrc_V_mean",
+      "nrc_V_std",
+      "nrc_V_min",
+      "nrc_V_max",
+      "nrc_V_median",
+      "nrc_V_q10",
+      "nrc_V_q90",
+      "nrc_V_fraction_below_040",
+      "nrc_V_fraction_above_060",
+      "nrc_V_mean_abs_neutral",
+      "nrc_A_mean",
+      "nrc_A_std",
+      "nrc_A_min",
+      "nrc_A_max",
+      "nrc_A_median",
+      "nrc_A_q10",
+      "nrc_A_q90",
+      "nrc_A_fraction_below_040",
+      "nrc_A_fraction_above_060",
+      "nrc_A_mean_abs_neutral",
+      "nrc_D_mean",
+      "nrc_D_std",
+      "nrc_D_min",
+      "nrc_D_max",
+      "nrc_D_median",
+      "nrc_D_q10",
+      "nrc_D_q90",
+      "nrc_D_fraction_below_040",
+      "nrc_D_fraction_above_060",
+      "nrc_D_mean_abs_neutral"
+    ],
+    "eval_pretext_mse": 0.7931166887283325
+  },
+  {
+    "model": "semantic_to_nrc_ridge",
+    "target_columns": [
+      "nrc_hit_count_log",
+      "nrc_word_coverage",
+      "nrc_V_mean",
+      "nrc_V_std",
+      "nrc_V_min",
+      "nrc_V_max",
+      "nrc_V_median",
+      "nrc_V_q10",
+      "nrc_V_q90",
+      "nrc_V_fraction_below_040",
+      "nrc_V_fraction_above_060",
+      "nrc_V_mean_abs_neutral",
+      "nrc_A_mean",
+      "nrc_A_std",
+      "nrc_A_min",
+      "nrc_A_max",
+      "nrc_A_median",
+      "nrc_A_q10",
+      "nrc_A_q90",
+      "nrc_A_fraction_below_040",
+      "nrc_A_fraction_above_060",
+      "nrc_A_mean_abs_neutral",
+      "nrc_D_mean",
+      "nrc_D_std",
+      "nrc_D_min",
+      "nrc_D_max",
+      "nrc_D_median",
+      "nrc_D_q10",
+      "nrc_D_q90",
+      "nrc_D_fraction_below_040",
+      "nrc_D_fraction_above_060",
+      "nrc_D_mean_abs_neutral"
+    ],
+    "eval_pretext_mse": 0.6645097732543945
+  },
+  {
+    "model": "semantic_to_nrc_mlp",
+    "pretext_holdout_loss": 0.4006577134132385,
+    "epochs": 20,
+    "seconds": 19.549842596054077
+  },
+  {
+    "model": "semantic_to_punctuation_ridge",
+    "target_columns": [
+      "exclamation_present",
+      "question_present",
+      "native_applause_cue",
+      "native_laughter_cue",
+      "interruption_cue_present"
+    ],
+    "eval_pretext_mse": 0.38560256361961365
+  },
+  {
+    "model": "semantic_to_punctuation_mlp",
+    "pretext_holdout_loss": 0.29005661606788635,
+    "epochs": 14,
+    "seconds": 13.861263275146484
+  },
+  {
+    "model": "semantic_to_context_ridge",
+    "target_columns": [
+      "ctx_negative_high_arousal_fraction",
+      "ctx_positive_high_arousal_fraction",
+      "ctx_extreme_negative_fraction",
+      "ctx_extreme_positive_fraction",
+      "ctx_high_arousal_fraction",
+      "ctx_valence_std_high_arousal",
+      "ctx_arousal_mean_negative",
+      "ctx_arousal_mean_positive",
+      "ctx_valence_abs_neutral_q90",
+      "ctx_arousal_abs_neutral_q90",
+      "ctx_lexical_emotional_magnitude_mean",
+      "ctx_valence_abs_adjacent_change",
+      "ctx_arousal_abs_adjacent_change",
+      "ctx_emotional_run_mean",
+      "ctx_emotional_run_max",
+      "ctx_emotional_word_density_first_third",
+      "ctx_emotional_word_density_last_third",
+      "ctx_emotional_first_last_gap",
+      "ctx_negation_scope_hit_fraction",
+      "ctx_negation_scope_positive_fraction",
+      "ctx_negation_scope_negative_fraction",
+      "ctx_negation_scope_valence_mean",
+      "ctx_negation_scope_arousal_mean",
+      "ctx_intensifier_scope_hit_fraction",
+      "ctx_intensifier_scope_magnitude_mean",
+      "ctx_before_exclamation_arousal_mean",
+      "ctx_after_question_valence_mean",
+      "ctx_mixed_valence_local_fraction"
+    ],
+    "eval_pretext_mse": 0.7309244871139526
+  },
+  {
+    "model": "semantic_to_context_mlp",
+    "pretext_holdout_loss": 0.5576545000076294,
+    "epochs": 20,
+    "seconds": 40.38080668449402
+  },
+  {
+    "model": "ae16",
+    "pretext_holdout_loss": 0.28214216232299805,
+    "epochs": 20,
+    "seconds": 67.38693594932556,
+    "latent": 16
+  },
+  {
+    "model": "ae32",
+    "pretext_holdout_loss": 0.2119254618883133,
+    "epochs": 20,
+    "seconds": 72.49062252044678,
+    "latent": 32
+  },
+  {
+    "model": "ae64",
+    "pretext_holdout_loss": 0.15655693411827087,
+    "epochs": 20,
+    "seconds": 114.70074462890625,
+    "latent": 64
+  },
+  {
+    "model": "dae16",
+    "pretext_holdout_loss": 0.31438928842544556,
+    "epochs": 20,
+    "seconds": 138.093656539917,
+    "latent": 16
+  },
+  {
+    "model": "dae32",
+    "pretext_holdout_loss": 0.26222339272499084,
+    "epochs": 20,
+    "seconds": 109.8640546798706,
+    "latent": 32
+  },
+  {
+    "model": "group_dae32",
+    "pretext_holdout_loss": 0.27394622564315796,
+    "epochs": 20,
+    "seconds": 145.67520260810852,
+    "latent": 32
+  },
+  {
+    "model": "vae32",
+    "pretext_holdout_loss": 0.21042276918888092,
+    "epochs": 20,
+    "seconds": 103.33921551704407,
+    "latent": 32
+  },
+  {
+    "model": "family_transformer32",
+    "pretext_holdout_loss": 0.2913673520088196,
+    "epochs": 25,
+    "seconds": 934.5036678314209,
+    "latent": 32
+  },
+  {
+    "model": "native_raw_dae32",
+    "pretext_holdout_loss": 0.23401285707950592,
+    "epochs": 20,
+    "seconds": 340.9849534034729,
+    "latent": 32
+  },
+  {
+    "model": "token_data",
+    "n_pretrain": 30000,
+    "vocab": 29415,
+    "glove_vocab_fraction": 0.6582355940846507,
+    "seconds": 5.980830669403076
+  },
+  {
+    "model": "native_token_deepsets",
+    "pretext_holdout_loss": 0.5550111439079046,
+    "epochs": 6,
+    "seconds": 104.46102786064148
+  },
+  {
+    "model": "native_token_cnn",
+    "pretext_holdout_loss": 0.5474729109555483,
+    "epochs": 6,
+    "seconds": 193.51352548599243
+  },
+  {
+    "model": "native_token_transformer",
+    "pretext_holdout_loss": 0.5089036617428064,
+    "epochs": 6,
+    "seconds": 1539.9997899532318
+  }
+]

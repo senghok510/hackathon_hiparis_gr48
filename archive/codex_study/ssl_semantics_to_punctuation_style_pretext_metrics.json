@@ -1,0 +1,30 @@
+{
+  "targets": [
+    "exclamation_present",
+    "question_present",
+    "en_negation_density",
+    "en_thanks_density",
+    "en_positive_frame_density",
+    "en_negative_frame_density",
+    "en_confrontation_density",
+    "en_cooperation_density",
+    "en_intensifier_density",
+    "en_hedging_density",
+    "en_certainty_density",
+    "uppercase_word_fraction"
+  ],
+  "r2": [
+    0.5501197576522827,
+    0.5129373073577881,
+    0.8588354587554932,
+    0.8112398386001587,
+    0.18983691930770874,
+    0.1773117184638977,
+    0.06588774919509888,
+    0.8133060932159424,
+    0.7762755751609802,
+    0.3152981400489807,
+    0.7716953754425049,
+    0.7727357149124146
+  ]
+}
