@@ -1,129 +1,81 @@
-# Hi!ckathon #7 — Group 48: Parliamentary Valence & Arousal Prediction
+# Hi!ckathon #7 — Group 48: Parliamentary Sentiment Prediction
 
-Official GitHub repository for **Group 48** in the **Hi! PARIS Hi!ckathon #7** data science competition (French and English parliamentary speech sentiment analysis).
+Official repository for **Group 48** in **Hi!ckathon #7**, organized by **Hi! PARIS**.
 
----
+## Overview
 
-## Overview & Scientific Methodology
+This project predicts **Valence** (emotional positivity) and **Arousal** (emotional intensity) from French and English parliamentary speeches (`Assemblée nationale`, `Sénat`, UK `Commons`, and US `Congress`) without official training labels.
 
-This repository documents and reproduces two complementary approaches developed for predicting **Valence (V)** and **Arousal (A)** on French and English parliamentary excerpts (`Assemblée nationale`, `Sénat`, UK `Commons`, US `Congress`) in the absence of official training labels:
+We developed two complementary approaches, both calibrated to target moments for **Lin's Concordance Correlation Coefficient (CCC)**:
 
-1. **Annotated 636D Ridge / LightGBM Blend (`pred_test_v3_manual_blend.csv`) — Best Leaderboard Valence (`0.63`)**
-   - Combines 372 engineered lexical, semantic, rhetorical, GloVe, NRC-VAD, and translated word/character TF-IDF+SVD features (`full_base.parquet`) with 264 representations extracted from a from-scratch self-supervised token Transformer (`tokfeat_base_all_tm16.parquet`).
-   - Fits median imputation, a 1,000-quantile Gaussian `QuantileTransformer`, and `StandardScaler` on **14,939 unlabeled pool feature rows only**.
-   - Trains regularized `RidgeCV` and deterministic `LightGBM` regressors on **622 team-annotated rows** with 10-fold CV blend weights (**Ridge/LightGBM = 0.2/0.8 for V**, **0.7/0.3 for A**).
-2. **Multiview Out-of-Family Expert Ensemble (`ashot_01_experts_identity.csv`) — Best Leaderboard Arousal (`0.69`)**
-   - Constructs linguistic anchor pseudo-targets from supplied feature families without external sentiment labels.
-   - Fits out-of-family `Ridge(alpha=10)` experts across rank-normalized tabular and native text TF-IDF+SVD views (`ABDEFGHI` with `midrank_normal` for V; `ADEFGHI` with `midrank_uniforme` for A) and averages standardized expert outputs under the **identity** output transform.
-3. **Lin's CCC Known-Moment Calibration**
-   - Both pipelines calibrate raw predictions to prescribed working moments (**V: mean `0.485`, SD `0.081`; A: mean `0.518`, SD `0.079`**) clipped to `[0, 1]` to align with Lin's Concordance Correlation Coefficient (CCC).
-   - No combined hybrid submission was created from the two separate final models.
-
-For complete scientific documentation, start with [the paper brief](docs/06_PAPER_BRIEF.md), followed by [data and features](docs/01_DATA_AND_FEATURES.md), [team methodology](docs/03_TEAM_PROGRESS.md), [multiview expert methodology](docs/04_ASHOT_PROGRESS.md), [evaluation and results](docs/05_EVALUATION_AND_RESULTS.md), and [reproduction details](docs/07_REPRODUCTION.md).
+1. **Annotated Ridge + LightGBM Blend**
+   Combines engineered linguistic/semantic features and self-supervised token representations (636 features total), standardized via quantile normalization and trained on 622 team-annotated excerpts with a Ridge and LightGBM ensemble.
+2. **Multiview Out-of-Family Expert Ensemble**
+   Uses linguistic anchor signals across multiple tabular and text (TF-IDF + SVD) views to train out-of-family Ridge experts without external sentiment labels, aggregated with an identity output mapping.
 
 ---
 
-## Repository Structure
+## Project Structure
 
-| Path | Role | Included in Git |
-| --- | --- | --- |
-| `src/` | **Production pipeline**: evaluation (`metrics.py`), frozen-component replay (`replay_predictions.py`), annotated-head training & inference (`train_manual_head.py`, `predict_manual_head.py`), multiview expert training & inference (`train_ashot.py`, `predict_ashot.py`, `research_next.py`), and upstream text/SVD/token scripts (`build_text_en.py`, `rebuild_tfidf_svd.py`, `prepare_token_data.py`, `token_model/`) | Yes |
-| `configs/` | Canonical feature schemas (`manual_feature_columns.json`, `feature_families.json`), linguistic anchors (`ashot_anchors.json`), and final method summary (`final_methods.json`) | Yes |
-| `docs/` | Scientific reports (`01`–`07`), bilingual feature dictionary (`Features_dictionary_EN_FR.xlsx`), original feature explainers, and bibliography (`REFERENCES.md`, `references.bib`) | Yes |
-| `results/` | Recorded Hi!ckathon #7 leaderboard log (`leaderboard_scores.csv`) and harmonized local CCC metrics (`final_method_ccc.csv`) | Yes |
-| `tools/` | Offline package verifier (`verify_package.py`), official NRC-VAD lexicon downloader (`fetch_nrc_resources.py`), and packaging utilities (`assemble.py`, `port_token_sources.py`, `finalize_archives.py`) | Yes |
-| `verification/` | Environment snapshot (`environment.json`), package check logs/JSONs, and file manifests (smoke model binaries excluded) | Yes (lightweight) |
-| `resources/` | Original NRC-VAD license/README files (lexicon data omitted per author terms) | READMEs only |
-| `archive/` | Preserved historical exploration scripts, notebooks (`04`–`14`), and experiment reports (large binary/CSV dumps excluded) | Code, notebooks & reports |
-| `data/`, `models/`, `predictions/`, `outputs/` | Large datasets/Parquet feature tables, serialized model binaries, full 372,812-row prediction CSVs, and generated runtime outputs | Ignored via `.gitignore` |
+- `src/` — Core pipeline scripts for preprocessing, training, inference, and CCC evaluation
+- `configs/` — Feature definitions, anchors, and final model configurations
+- `docs/` — Detailed methodology notes, feature dictionary, and paper brief
+- `results/` — Summary tables of leaderboard and local validation scores
+- `tools/` — Verification and helper utilities
+
 
 ---
 
 ## Installation
 
-Use **Python 3.12–3.14**. Core CPU dependencies are pinned in [requirements-core.txt](requirements-core.txt) (recorded in [verification/environment.json](verification/environment.json)); optional PyTorch/translation packages for upstream token retraining are listed in [requirements-optional.txt](requirements-optional.txt).
+Requires **Python 3.12–3.14**.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements-core.txt
+pip install -r requirements-core.txt
 ```
 
-> **macOS note for LightGBM:** If importing `lightgbm` raises `Library not loaded: @rpath/libomp.dylib`, install OpenMP via `brew install libomp` or point `DYLD_LIBRARY_PATH` to the `libomp.dylib` bundled inside `scikit-learn` (e.g., `site-packages/sklearn/.dylibs`).
+*(On macOS, install OpenMP with `brew install libomp` if LightGBM cannot find `libomp.dylib`.)*
 
 ---
 
-## Execution
+## Quick Start
 
-All entry points resolve paths relative to the repository root (`__file__`) and use fixed random seeds (`seed=0`, `CV_SEED=1`, `DEFAULT_SEED=42`, `SVD_RANDOM_STATE=2026`). Commands below assume local `data/`, `models/`, and `predictions/` artifacts are present.
-
-### 1. Fast 10,000-Row Preprocessing & Inference Smoke Test (No Retraining)
+Run preprocessing and inference on a 10,000-row sample:
 
 ```bash
 python src/predict_manual_head.py \
   --model-dir models/manual_head \
   --max-rows 10000 \
-  --output /tmp/manual_head_10k.csv
+  --output /tmp/predictions_10k.csv
 ```
 
-### 2. Full Verification, Replay & Metric Evaluation
+Run the full verification suite:
 
 ```bash
-# Reconstruct and numerically verify both final submissions from frozen components
-python src/replay_predictions.py
-
-# Evaluate local validation-proxy CCC (Lin's CCC)
-python src/metrics.py predictions/pred_test_v3_manual_blend.csv
-python src/metrics.py predictions/ashot_01_experts_identity.csv
-
-# Run end-to-end offline verification suite (schemas, CCC, split separation, relocated replay, links)
 python tools/verify_package.py
 ```
 
-### 3. Full Final-Head Refit & Inference (Optional)
 
-```bash
-# Refit 636D Ridge + LightGBM head and recover 10-fold CV blend weights
-python src/train_manual_head.py --redo-cv
-
-# Run full 372,812-row inference from packaged Parquet feature tables
-python src/predict_manual_head.py --model-dir outputs/refit_manual_head
-```
-
-### 4. Multiview Expert Inference & Reconstructed Training (Requires Raw CSVs in `data/raw/`)
-
-```bash
-python src/predict_ashot.py
-# Standalone reconstructed refit on x_train_final.csv.gz:
-python src/train_ashot.py
-```
 
 ---
 
 ## Key Results
 
-| Submission / Model | Method Summary | Local Proxy CCC (V) | Local Proxy CCC (A) | Leaderboard CCC (V) | Leaderboard CCC (A) |
-| --- | --- | ---: | ---: | ---: | ---: |
-| `pred_test_v3_manual_blend.csv` | 636D Annotated Ridge + LightGBM blend (`0.2/0.8` V, `0.7/0.3` A) | **0.7374** | **0.8561** | **0.63** | 0.59 |
-| `ashot_01_experts_identity.csv` | Multiview out-of-family Ridge experts (identity output) | 0.5345 | 0.7730 | — | **0.69** |
-| `ashot_02_experts_tanh_A.csv` | Multiview out-of-family Ridge experts (`tanh` arousal shaping) | 0.5345 | 0.7991 | — | 0.66 |
-| `pred_test_v3_candidate.csv` | Earlier unblended candidate | 0.6270 | 0.7672 | — | 0.41 |
+Our two approaches complement each other across the two target axes on the Hi!ckathon #7 leaderboard:
 
-*Local proxy CCC uses the 3,728-row rescaled validation-proxy set (`mock_moment_matched` in [results/final_method_ccc.csv](results/final_method_ccc.csv)). Dashes denote submissions not evaluated on that axis on the competition leaderboard. Notably, `tanh` shaping improved local proxy Arousal CCC (`+0.0261`) while decreasing leaderboard Arousal CCC (`0.69 -> 0.66`), illustrating proxy/hidden-scorer divergence.*
+- **Best Valence (`0.63` CCC):** Achieved by the **Annotated Ridge + LightGBM Blend**, combining broad engineered features with self-supervised token representations.
+- **Best Arousal (`0.69` CCC):** Achieved by the **Multiview Expert Ensemble** using the identity output transform (outperforming the nonlinear `tanh` variant at `0.66` CCC).
 
----
-
-## Limitations & Reproducibility Boundaries
-
-- **GitHub Artifact Scope:** Large raw datasets, Parquet feature tables (`full_base.parquet` 432 MB, `tokfeat_base_all_tm16.parquet` 183 MB), model binaries (`models_08.joblib` 124 MB, `models/`), and full 372,812-row CSVs (`predictions/`, `outputs/`) exceed GitHub size limits and are excluded via [.gitignore](.gitignore). Running inference or replay locally requires placing those artifacts in their respective directories.
-- **Missing Upstream Token Checkpoint:** The original GPU base token-encoder checkpoint (`.pt`) timed out during remote transfer and is not included. All 264 frozen token features for full TEST, the 622 annotations, and the 14,939-row preprocessing pool are packaged locally, preserving full downstream reproducibility; scratch retraining code (`src/token_model/`) and frozen vocabulary/GloVe-NRC lookup are provided for upstream rebuilding, though stochastic scratch retraining does not reproduce the missing checkpoint bit-for-bit.
-- **Raw CSV Dependency for Native Expert Inference:** `src/predict_ashot.py`, `src/train_ashot.py`, and `src/build_text_en.py` require `data/raw/x_train_final.csv.gz` and `data/raw/x_test_final.csv.gz`, which are not stored in Git.
-- **Validation & Label Caveats:** The 622-row manual annotation head used row-level 10-fold CV (which does not group exact duplicate texts), and local proxy CCC scores do not directly predict hidden leaderboard ranking.
-- **External Lexicon Licensing:** Standalone NRC-VAD lexicon files are not redistributed; use [tools/fetch_nrc_resources.py](tools/fetch_nrc_resources.py) to fetch them directly from the author under their research terms.
+| Approach | Local Validation CCC (Valence) | Local Validation CCC (Arousal) | Leaderboard CCC (Valence) | Leaderboard CCC (Arousal) |
+| --- | ---: | ---: | ---: | ---: |
+| Annotated Ridge + LightGBM Blend | **0.74** | **0.86** | **0.63** | 0.59 |
+| Multiview Expert Ensemble (Identity) | 0.53 | 0.77 | — | **0.69** |
+| Multiview Expert Ensemble (Tanh) | 0.53 | 0.80 | — | 0.66 |
 
 ---
 
 ## Attribution
 
-Developed by **Group 48** for **Hi!ckathon #7**, organized by **Hi! PARIS** (Interdisciplinary Center on Data Analytics and Artificial Intelligence, Institut Polytechnique de Paris & HEC Paris). Released under the [MIT License](LICENSE).
+Developed by **Group 48** for **Hi!ckathon #7** (**Hi! PARIS** — Institut Polytechnique de Paris & HEC Paris). Licensed under the [MIT License](LICENSE).
